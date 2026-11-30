@@ -192,9 +192,13 @@ namespace YargAccess.Audio
                     chord = Synth.Overlay(chord, Synth.Noise(rake[k], 0.04, 0.0005, 0.01, 1.0, 51 + k), 0.012 * k);
                 Get("chord").Sample = CuePlayer.Load(Synth.Level(chord, 0.55));
                 Get("click").Sample = CuePlayer.Load(Synth.Noise(1200, 0.04, 0.0005, 0.008, 0.5, 52));
-                Get("beat").Sample = CuePlayer.Load(Synth.Noise(650, 0.05, 0.0005, 0.012, 0.3, 63));
-                Get("measure").Sample = CuePlayer.Load(Synth.Overlay(Synth.Noise(650, 0.06, 0.0005, 0.015, 0.45, 64),
-                                                                     Synth.Noise(1300, 0.03, 0.0005, 0.008, 0.2, 65), 0));
+                // A metronome like a DAW's (user, 2026-11-29: like Ableton's), as a woodblock (user:
+                // pitched clicks were in the hit bells' range, then shrill): one
+                // dry knock, two inharmonic partials and a noise burst, gone in about 20 ms; the first beat
+                // of a bar is the higher, louder block. One knock with no glide, unlike the tap and vocal
+                // percussion double knocks.
+                Get("beat").Sample = CuePlayer.Load(Woodblock(700, 0.55, 63));
+                Get("measure").Sample = CuePlayer.Load(Woodblock(1050, 0.8, 64));
                 Get("miss").Sample = CuePlayer.Load(Synth.Overlay(Synth.Glide(240, 70, 0.32, "thud", 0.85),
                                                                   Synth.Noise(400, 0.12, 0.001, 0.04, 0.35, 59), 0));
                 Get("overstrum").Sample = CuePlayer.Load(Synth.Glide(260, 200, 0.07, "thud", 0.45));
@@ -273,6 +277,15 @@ namespace YargAccess.Audio
             Get("drumfill").Sample = CuePlayer.Load(FillRise(1.2));
             Get("drumactivator").Sample = CuePlayer.Load(Synth.Overlay(Synth.Sequence(new[] { top * 1.5, top * 2, top * 3 }, 0.035, 0.12, 0.3, 0.35),
                                                                      Synth.Glide(top, top * 4, 0.18, "rise", 0.25), 0.1));
+        }
+
+        // A woodblock knock: the block's main mode, a weaker inharmonic one (2.7 times up, as on a real
+        // block), both dying in under 25 ms, and a burst of noise for the strike.
+        static float[] Woodblock(double f, double peak, int seed)
+        {
+            var body = Synth.Overlay(Synth.Tone(f, 0.08, 0.0002, 0.018, 0, 0.8),
+                                     Synth.Tone(f * 2.7, 0.05, 0.0002, 0.008, 0, 0.35), 0);
+            return Synth.Level(Synth.Overlay(body, Synth.Noise(f * 2.2, 0.012, 0.0001, 0.003, 0.5, seed), 0), peak);
         }
 
         static float[] TapKnock(int f)

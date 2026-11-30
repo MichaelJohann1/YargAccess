@@ -150,7 +150,7 @@ namespace YargAccess
         {
             switch (Keys.Current)
             {
-                case Keys.Device.Gamepad: return pad;
+                case Keys.Device.Gamepad: return Keys.PadText(pad);
                 case Keys.Device.Guitar: return guitar;
                 default: return keyboard;
             }
@@ -692,7 +692,7 @@ namespace YargAccess
                     Loc.T("YargAccess turns the highway into sound in one of two play styles. Play Style on the YargAccess tab in Settings picks one, and a change starts with the next song. You have {style} on. "
                     + "Listen and Repeat, the default, plays a few bars of the part, then you play those bars back. "
                     + "Play What You Hear plays every note of the chart just before you hit it: harder, and you play the song as charted. "
-                    + "In both, beat ticks follow the beat lines: a soft tick on every beat and a stronger one on the first beat of each bar. "
+                    + "In both, beat ticks follow the beat lines: a woodblock on every beat, higher and louder on the first beat of each bar. "
                     + "The other tutorials follow your Play Style, in their pages and in their practice."))
                 .Page(Loc.T("Play What You Hear"),
                     Loc.T("Each note plays its sound a short time before it reaches the hit line. That time is the Look-ahead: you have {lookahead} milliseconds on guitar, bass and keys, and {drumlookahead} on drums. "
@@ -758,8 +758,9 @@ namespace YargAccess
                     Loc.T("Pitch Guide plays a soft tone at each new note's pitch just before you sing it. "
                     + "Pitch Feedback plays a repeating sweep while you are too far off the note to score: rising means sing higher, falling means sing lower, and silence means you are on pitch. "
                     + "Both are on until you turn them off, and Pitch Feedback needs a microphone on your profile."))
-                .Page(Loc.T("Beats and repeated notes"),
-                    Loc.T("Beat Ticks plays a soft tick on every beat and a stronger one on the first beat of each bar, in every mode. "
+                .Page(Loc.T("Beats, time signatures and repeated notes"),
+                    Loc.T("Beat Ticks plays a woodblock on every beat, higher and louder on the first beat of each bar, in every mode. "
+                    + "Announce Time Signatures says when the song is about to change time signature, for example 7 4 time next bar, or in 2 bars when the bars are short. It is quiet when Speech During Songs is Off. "
                     + "Cue Repeated Notes is off at first: a run of the same fret or chord plays only its first note and holds its tone through the run. "
                     + "Turn it on to hear every note. Drums always play every note."))
                 .Page(Loc.T("Mono Sound"),
@@ -880,10 +881,10 @@ namespace YargAccess
                     Loc.T("Vocals score one phrase at a time. When a phrase counts as hit, rated Awesome, the hit sound plays. "
                     + "YARG's rating for each phrase is spoken: Awesome, Strong, Good, Okay, Messy or Awful. Harmonies score the same way, with up to three singers, but the Pitch Guide and Pitch Feedback follow only the first singer."))
                 .Page(Loc.T("Percussion and star power"),
-                    Loc.T("Some songs have percussion notes, such as a tambourine. A woodblock knock plays just before each one: press your Hit button or tap the microphone. "
+                    Loc.T("Some songs have percussion notes, such as a tambourine. A hard double knock plays just before each one: press your Hit button or tap the microphone. "
                     + "When star power is ready a sparkle plays; press your star power button to turn it on. "
                     + "{vocalpractice}"),
-                    Loc.T("Some songs have percussion notes, such as a tambourine. With Listen and Repeat on they come in patterns: a few woodblock knocks play, then play them back with your Hit button or a tap on the microphone. "
+                    Loc.T("Some songs have percussion notes, such as a tambourine. With Listen and Repeat on they come in patterns: a few hard double knocks play, then play them back with your Hit button or a tap on the microphone. "
                     + "The singing is not changed: you sing the whole part. "
                     + "When star power is ready a sparkle plays; press your star power button to turn it on. "
                     + "{vocalpractice}")));

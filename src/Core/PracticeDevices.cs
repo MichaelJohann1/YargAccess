@@ -444,16 +444,16 @@ namespace YargAccess
             {
                 switch (c.name)
                 {
-                    case "buttonSouth": return "A";
-                    case "buttonEast": return "B";
-                    case "buttonWest": return "X";
-                    case "buttonNorth": return "Y";
-                    case "leftShoulder": return "LB";
-                    case "rightShoulder": return "RB";
-                    case "leftTrigger": return "LT";
-                    case "rightTrigger": return "RT";
-                    case "select": return "View";
-                    case "start": return "Menu";
+                    case "buttonSouth": return Keys.Pad("A", c.device);
+                    case "buttonEast": return Keys.Pad("B", c.device);
+                    case "buttonWest": return Keys.Pad("X", c.device);
+                    case "buttonNorth": return Keys.Pad("Y", c.device);
+                    case "leftShoulder": return Keys.Pad("LB", c.device);
+                    case "rightShoulder": return Keys.Pad("RB", c.device);
+                    case "leftTrigger": return Keys.Pad("LT", c.device);
+                    case "rightTrigger": return Keys.Pad("RT", c.device);
+                    case "select": return Keys.Pad("View", c.device);
+                    case "start": return Keys.Pad("Menu", c.device);
                 }
             }
             var parent = c.parent;

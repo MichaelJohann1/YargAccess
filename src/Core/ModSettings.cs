@@ -61,6 +61,7 @@ namespace YargAccess
         }
         public static ToggleSetting CueRepeats { get; private set; }
         public static ToggleSetting MonoCues { get; private set; }
+        public static ToggleSetting TimeSignatureSpeech { get; private set; }
         public static ToggleSetting BeatTicks { get; private set; }
         public static ToggleSetting PitchGuide { get; private set; }
         public static ToggleSetting PitchFeedback { get; private set; }
@@ -180,7 +181,12 @@ namespace YargAccess
             var beats = _category.CreateEntry("BeatTicks", true);
             BeatTicks = new ToggleSetting(beats.Value, v => { beats.Value = v; Save(); });
             Register("BeatTicks", Loc.T("Beat Ticks"),
-                Loc.T("A soft tick on every beat of the song, stronger on the first beat of each bar, like the beat lines on the highway. Play in time with them."), BeatTicks);
+                Loc.T("A woodblock on every beat of the song, higher and louder on the first beat of each bar, like the beat lines on the highway. Play in time with them."), BeatTicks);
+
+            var tsig = _category.CreateEntry("TimeSignatureSpeech", true);
+            TimeSignatureSpeech = new ToggleSetting(tsig.Value, v => { tsig.Value = v; Save(); });
+            Register("TimeSignatureSpeech", Loc.T("Announce Time Signatures"),
+                Loc.T("A bar before the song changes time signature, says the new one, for example \"7 4 time next bar\". Not said when Speech During Songs is Off."), TimeSignatureSpeech);
 
             var repeats = _category.CreateEntry("CueRepeats", false);
             CueRepeats = new ToggleSetting(repeats.Value, v => { repeats.Value = v; Save(); });

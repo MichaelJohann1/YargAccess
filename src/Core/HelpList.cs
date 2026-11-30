@@ -33,7 +33,7 @@ namespace YargAccess
             }
             bool inSong = GameplayContext.InGameplay;
             if (device == "keyboard") _lines.Add(inSong ? Loc.T("Backspace or F1: close this help") : Loc.T("Escape, Backspace or F1: close this help"));
-            else if (device == "controller") _lines.Add(Loc.T("B or View: close this help"));
+            else if (device == "controller") _lines.Add(Keys.PadText(Loc.T("B or View: close this help")));
             else _lines.Add(Loc.T("Red fret or Select: close this help"));
             _idx = 0;
             _title = (title != null ? Loc.F("{0} help", title) : Loc.T("Help"));

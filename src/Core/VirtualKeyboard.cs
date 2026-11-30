@@ -28,8 +28,8 @@ namespace YargAccess
 
         public static bool IsOpen => _open;
 
-        public static string Help => Loc.T("On-screen keyboard. Left and Right choose a character, Up and Down change rows. "
-            + "A types it, X deletes, Y adds a space, left bumper reads what you typed. Start saves, B cancels.");
+        public static string Help => Keys.PadText(Loc.T("On-screen keyboard. Left and Right choose a character, Up and Down change rows. "
+            + "A types it, X deletes, Y adds a space, left bumper reads what you typed. Start saves, B cancels."), null, true);
 
         public static string Open(TMP_InputField field)
         {
@@ -156,7 +156,7 @@ namespace YargAccess
             {
                 var row = Rows[_row];
                 var shown = "<noparse>" + row.Substring(0, _col) + "</noparse> <color=#FFFFFF><b>[<noparse>" + row[_col]
-                    + "</noparse>]</b></color> <noparse>" + row.Substring(_col + 1) + "</noparse>\n" + Loc.T("A type   X delete   Y space   LB read   Start save   B cancel");
+                    + "</noparse>]</b></color> <noparse>" + row.Substring(_col + 1) + "</noparse>\n" + Keys.PadText(Loc.T("A type   X delete   Y space   LB read   Start save   B cancel"), null, true);
                 string key = _row + "|" + _col;
                 if (key == _drawn) return;
                 _drawn = key;

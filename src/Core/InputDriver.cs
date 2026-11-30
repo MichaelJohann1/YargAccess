@@ -52,7 +52,7 @@ namespace YargAccess
             bool paused = inGameplay && GameplayContext.Paused;
 
             if (inGameplay) UnboundStartPause();
-            if (inGameplay && !paused) { HelpList.Reset(); HighwaySound.Tick(); DrumSound.Tick(); ProKeysSound.Tick(); VocalSound.Tick(); BeatTicks.Tick(); ListenRepeat.Tick(); PracticeAssist.TickInSong(); GameplayContext.WatchReplayEnd(); ReplayControls.Tick(); return; }
+            if (inGameplay && !paused) { HelpList.Reset(); HighwaySound.Tick(); DrumSound.Tick(); ProKeysSound.Tick(); VocalSound.Tick(); BeatTicks.Tick(); TimeSignatureSpeech.Tick(); ListenRepeat.Tick(); PracticeAssist.TickInSong(); GameplayContext.WatchReplayEnd(); ReplayControls.Tick(); return; }
             HighwaySound.Silence();
             DrumSound.Silence();
             ProKeysSound.Silence();
@@ -478,7 +478,7 @@ namespace YargAccess
                     if (dev == null || dev is Keyboard || dev is Mouse) continue;
                     if (dev.GetType().Name.IndexOf("Midi", StringComparison.OrdinalIgnoreCase) >= 0) continue;
                     var start = dev is Gamepad ? ((Gamepad) dev).startButton : dev.TryGetChildControl<ButtonControl>("startButton");
-                    if (start == null || !start.wasPressedThisFrame || BoundToPlayer(dev)) continue;
+                    if (start == null || !start.wasPressedThisFrame || StartBound(dev)) continue;
                     gm.SetPaused(!gm.Paused);
                     return;
                 }
@@ -486,12 +486,32 @@ namespace YargAccess
             catch (Exception ex) { ModLog.Warn("InputDriver.UnboundStartPause", ex); }
         }
 
-        static bool BoundToPlayer(InputDevice dev)
+        // Whether YARG pauses on this device's Start itself: a player has a Start menu bind on it. A pad
+        // added to a keyboard profile has none (user, 2026-11-29: a DualSense on a profile whose Start was
+        // only Enter could not pause), so being on a profile is not enough. A profile that also has the
+        // keyboard never counts: NavigatorKeyboardDoublePatch drops all of its menu input (YARG's
+        // GameInput doesn't say which device sent it), so any controller's Start there is the mod's to
+        // handle (user: with the keyboard and a controller on one profile the controller could not pause).
+        static bool StartBound(InputDevice dev)
         {
             foreach (var p in YARG.Player.PlayerContainer.Players)
             {
-                if (p == null || p.Bindings == null || p.Bindings.InputDevices == null) continue;
-                foreach (var d in p.Bindings.InputDevices) if (d == dev) return true;
+                if (p == null || p.Bindings == null || p.Bindings.MenuBindings == null) continue;
+                bool hasKeyboard = false;
+                if (p.Bindings.InputDevices != null)
+                    foreach (var d in p.Bindings.InputDevices) if (d is Keyboard) { hasKeyboard = true; break; }
+                if (hasKeyboard) continue;
+                foreach (var cb in p.Bindings.MenuBindings)
+                {
+                    if (cb.Action != (int) YARG.Core.Input.MenuAction.Start) continue;
+                    var list = cb.GetType().GetProperty("Bindings")?.GetValue(cb, null) as System.Collections.IEnumerable;
+                    if (list == null) continue;
+                    foreach (var single in list)
+                    {
+                        var ctl = single.GetType().GetProperty("Control")?.GetValue(single, null) as InputControl;
+                        if (ctl != null && ctl.device == dev) return true;
+                    }
+                }
             }
             return false;
         }

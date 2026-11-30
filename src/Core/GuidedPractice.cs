@@ -1236,10 +1236,10 @@ namespace YargAccess
                 Any = new[] { "hit", "mic" },
                 Prompt = mic ? Loc.T("Press your Hit button or tap the microphone.") : Loc.T("Press your Hit button."),
                 Text = _lr
-                    ? (mic ? Loc.T("A percussion note, such as a tambourine: a woodblock knock. Play it back with your Hit button or tap the microphone.")
-                        : Loc.T("A percussion note, such as a tambourine: a woodblock knock. Play it back with your Hit button."))
-                    : (mic ? Loc.T("A percussion note, such as a tambourine: a woodblock knock plays just before it. Press your Hit button or tap the microphone.")
-                        : Loc.T("A percussion note, such as a tambourine: a woodblock knock plays just before it. Press your Hit button.")),
+                    ? (mic ? Loc.T("A percussion note, such as a tambourine: a hard double knock. Play it back with your Hit button or tap the microphone.")
+                        : Loc.T("A percussion note, such as a tambourine: a hard double knock. Play it back with your Hit button."))
+                    : (mic ? Loc.T("A percussion note, such as a tambourine: a hard double knock plays just before it. Press your Hit button or tap the microphone.")
+                        : Loc.T("A percussion note, such as a tambourine: a hard double knock plays just before it. Press your Hit button.")),
                 Hint = kb ? Loc.T("On the keyboard, press Backspace.") : StarHint(GameMode.Vocals, 1) ?? KeyboardStill(Loc.T("Backspace"))
             });
             _steps.Add(new Step

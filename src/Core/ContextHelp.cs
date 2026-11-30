@@ -171,7 +171,7 @@ namespace YargAccess
         {
             var lines = new List<string>();
             _firstIsTitle = true;
-            Action<string, string> L = (keys, what) => lines.Add(keys + ": " + what);
+            Action<string, string> L = (keys, what) => lines.Add((_dev == Device.Gamepad ? Keys.PadText(keys, _input) : keys) + ": " + what);
             bool kb = _dev == Device.Keyboard;
 
             if (ShowPickerNavigator.IsActive)

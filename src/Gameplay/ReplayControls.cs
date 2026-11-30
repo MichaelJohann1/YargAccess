@@ -201,7 +201,7 @@ namespace YargAccess
             switch (device)
             {
                 case ContextHelp.Device.Gamepad:
-                    return Loc.T("Replay keys. A, play or pause. D-pad Left and Right, 5 seconds back and forward. LB and RB, 30 seconds. X, back to the start. D-pad Up and Down, speed. Y, where you are. B or Start, the replay menu, with Back To Library.");
+                    return Keys.PadText(Loc.T("Replay keys. A, play or pause. D-pad Left and Right, 5 seconds back and forward. LB and RB, 30 seconds. X, back to the start. D-pad Up and Down, speed. Y, where you are. B or Start, the replay menu, with Back To Library."));
                 case ContextHelp.Device.Guitar:
                     return Loc.T("Replay keys. Green, play or pause. Yellow and Blue, 5 seconds back and forward. Strum up and down, speed. Orange, where you are. Red or Start, the replay menu, with Back To Library.");
                 default:
