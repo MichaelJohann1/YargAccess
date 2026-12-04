@@ -1484,5 +1484,6 @@
   "Create": "Crea",
   "Share": "Condividi",
   "Options": "Opzioni",
-  "{0} {1} time in {2} bars": "{0} {1} tra {2} battute"
+  "{0} {1} time in {2} bars": "{0} {1} tra {2} battute",
+  "With other players, only player one's part is cut; the others play the whole chart.": "Con altri giocatori, solo la parte del giocatore uno viene tagliata; gli altri suonano lo spartito completo."
 }

@@ -91,7 +91,25 @@ namespace YargAccess
                 if (replay != null && !(state.PlayingWithReplay && IsLive(profile))) return ReadReplay(replay.FilePath, profile);
             }
             catch { }
-            return ModSettings.ListenAndRepeat ? ModSettings.CallLength : 0;
+            // With others playing, only player one's part is cut; everyone else plays the whole chart.
+            if (!ModSettings.ListenAndRepeat || !IsPlayerOne(profile)) return 0;
+            return ModSettings.CallLength;
+        }
+
+        // Player one, as SoundOwner picks it, from the live players (GameManager's player list is not
+        // built yet when the charts are cut): the first human in the band's order, else the first bot.
+        // No profile (nothing to compare) counts as player one.
+        static bool IsPlayerOne(YARG.Core.Game.YargProfile profile)
+        {
+            if (profile == null) return true;
+            YARG.Core.Game.YargProfile one = null;
+            foreach (var p in YARG.Player.PlayerContainer.Players)
+            {
+                if (p == null || p.Profile == null) continue;
+                if (!p.Profile.IsBot) { one = p.Profile; break; }
+                if (one == null) one = p.Profile;
+            }
+            return one == null || ReferenceEquals(one, profile);
         }
 
         // The replay file History's Analyze is checking (set by ListenRepeatAnalyzePatch), else null.

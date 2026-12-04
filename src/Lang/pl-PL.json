@@ -1484,5 +1484,6 @@
   "Create": "Utwórz",
   "Share": "Udostępnij",
   "Options": "Opcje",
-  "{0} {1} time in {2} bars": "{0} {1} za {2} takty"
+  "{0} {1} time in {2} bars": "{0} {1} za {2} takty",
+  "With other players, only player one's part is cut; the others play the whole chart.": "Przy innych graczach skracana jest tylko partia gracza pierwszego; pozostali grają cały zapis."
 }

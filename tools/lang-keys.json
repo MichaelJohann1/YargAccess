@@ -1013,6 +1013,7 @@
     "With Listen and Repeat on, every note of a pattern plays, repeated notes too, so you hear exactly what to play back.",
     "With Listen and Repeat on, the percussion note comes as a call: after the listen sound the knock plays, and when the your-turn sound ends you play it back.",
     "With Play What You Hear, each note\u0027s sound plays a little before you must hit it. Look-ahead sets how long before, on guitar, bass and keys: you have {lookahead} milliseconds. Drums Look-ahead does the same on drums: you have {drumlookahead}. If your hits keep coming late, raise it; if they come early, lower it. 300 milliseconds is recommended for guitar, and 200 for drums, which have no fret to reach.",
+    "With other players, only player one\u0027s part is cut; the others play the whole chart.",
     "Within a game mode you can play more than one part: guitar or bass, for example. Instrument on the toolbar picks the part you prefer, with {adjust}. Before each song, the difficulty screen asks for your part and difficulty. The profile remembers the difficulty; the part starts at your Instrument choice each time, when the song has it.",
     "Y is Play A Show, X opens Filters and LB More Options",
     "YARG Sounds",

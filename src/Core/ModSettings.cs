@@ -128,7 +128,8 @@ namespace YargAccess
             Register("PlayStyle", Loc.T("Play Style"),
                 Loc.T("Listen and Repeat: a few bars play, then you play them back in the same rhythm. The notes in the bars where a pattern plays are taken out, so you play about half of a chart: "
                 + "your score is lower than a full play and can't be compared with one, its best scores are kept apart, and there are no full combos. "
-                + "Play What You Hear: every note of the chart plays its sound a Look-ahead before you hit it; harder, the song as charted, and full combos count. Starts with the next song."), PlayStyle);
+                + "Play What You Hear: every note of the chart plays its sound a Look-ahead before you hit it; harder, the song as charted, and full combos count. Starts with the next song.")
+                + " " + Loc.T("With other players, only player one's part is cut; the others play the whole chart."), PlayStyle);
 
             var callLength = _category.CreateEntry("CallLength", "2");
             // The value is 1, 2 or 4 bars. A value saved when the length counted notes is reset once to

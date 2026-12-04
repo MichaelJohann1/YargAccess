@@ -67,7 +67,7 @@ namespace YargAccess
                         + ", engine " + Try(() => p.EnginePreset != null ? p.EnginePreset.Name : "?")
                         + ", modifiers " + pr.CurrentModifiers
                         + (pr.LeftyFlip ? ", lefty flip" : "")
-                        + ", input calibration " + pr.InputCalibrationMilliseconds + " ms"
+                        + ", part " + (ListenRepeat.SizeOf(pr) > 0 ? "cut (Listen and Repeat)" : "whole chart")                        + ", input calibration " + pr.InputCalibrationMilliseconds + " ms"
                         + ", devices: " + (p.IsReplay ? "none" : Try(() => SessionLog.Devices(p)));
                 }));
             }
