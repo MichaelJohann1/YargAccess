@@ -80,6 +80,7 @@ namespace YargAccess
         public static Page GlossaryPage => _glossaryPage;
         public static MelonPreferences_Entry<bool> TutorialsOffered { get; private set; }
         public static MelonPreferences_Entry<string> ListenRepeatBest { get; private set; }
+        public static MelonPreferences_Entry<string> SongModifiersPref { get; private set; }
 
         public static Page PageForRow(string row) => row == null ? null : _pages.Find(p => p.Row == row);
         public static int RowIndex(string row) => _order.IndexOf(row);
@@ -108,6 +109,7 @@ namespace YargAccess
 
             TutorialsOffered = _category.CreateEntry("TutorialsOffered", false);
             ListenRepeatBest = _category.CreateEntry("ListenRepeatBest", "");
+            SongModifiersPref = _category.CreateEntry("SongModifiers", "");
             ReadDescriptions = new ToggleSetting(true, v => { });
             ReadPosition = Toggle("ReadPosition", true);
             ReadRoles = Toggle("ReadRoles", true);

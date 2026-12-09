@@ -34,6 +34,8 @@ namespace YargAccess
             lines.Add("Mod settings: " + Try(() =>
                 "Play Style " + (ModSettings.ListenAndRepeat ? "Listen and Repeat" : "Play What You Hear")
                 + ", Call Length " + ModSettings.CallLengthSetting.Value
+                + (SongModifiers.CallLength(SongModifiers.CurrentHash) > 0 ? " (this song: " + SongModifiers.CallLength(SongModifiers.CurrentHash) + ")" : "")
+                + (SongModifiers.Key(SongModifiers.CurrentHash) >= 0 ? ", tone key chosen for this song" : "")
                 + ", Duck Music " + (ModSettings.DuckMusic.Value ? ModSettings.DuckAmount.Value + "%" : "off")
                 + ", Look-ahead " + Math.Round(ModSettings.LookAheadSeconds * 1000) + " ms"
                 + ", Drums Look-ahead " + Math.Round(ModSettings.DrumLookAheadSeconds * 1000) + " ms"

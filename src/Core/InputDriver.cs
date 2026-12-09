@@ -52,7 +52,7 @@ namespace YargAccess
             bool paused = inGameplay && GameplayContext.Paused;
 
             if (inGameplay) UnboundStartPause();
-            if (inGameplay && !paused) { HelpList.Reset(); HighwaySound.Tick(); DrumSound.Tick(); ProKeysSound.Tick(); VocalSound.Tick(); BeatTicks.Tick(); TimeSignatureSpeech.Tick(); ListenRepeat.Tick(); PracticeAssist.TickInSong(); GameplayContext.WatchReplayEnd(); ReplayControls.Tick(); return; }
+            if (inGameplay && !paused) { HelpList.Reset(); SongKey.Tick(); HighwaySound.Tick(); DrumSound.Tick(); ProKeysSound.Tick(); VocalSound.Tick(); BeatTicks.Tick(); TimeSignatureSpeech.Tick(); ListenRepeat.Tick(); PracticeAssist.TickInSong(); GameplayContext.WatchReplayEnd(); ReplayControls.Tick(); return; }
             HighwaySound.Silence();
             DrumSound.Silence();
             ProKeysSound.Silence();
@@ -250,8 +250,6 @@ namespace YargAccess
                     if (!GameplayContext.InGameplay && gp.rightTrigger.wasPressedThisFrame) WhatsNew.Read();
                     // History: export / delete list; song library: delete the song.
                     if (!GameplayContext.InGameplay && gp.leftTrigger.wasPressedThisFrame) EntryActions.Open();
-                    StickButton(gp.leftStickButton, _l3, MusicControl.TogglePlay, MusicControl.Previous);
-                    StickButton(gp.rightStickButton, _r3, MusicControl.AnnounceNowPlaying, MusicControl.Next);
                 }
 
                 bool sw = gp is UnityEngine.InputSystem.Switch.SwitchProControllerHID;
@@ -338,25 +336,6 @@ namespace YargAccess
             }
         }
 
-        // L3 / R3: a tap does one thing, holding half a second another. L3 tap = play / pause, hold = previous
-        // song; R3 tap = now playing, hold = next song.
-        const float StickHoldSeconds = 0.5f;
-        static readonly Held _l3 = new Held(), _r3 = new Held();
-
-        static void StickButton(ButtonControl b, Held st, Action tap, Action hold)
-        {
-            float now = Time.unscaledTime;
-            if (b.wasPressedThisFrame) { st.down = true; st.at = now; st.fired = false; return; }
-            if (!st.down) return;
-            if (b.isPressed)
-            {
-                if (!st.fired && now - st.at >= StickHoldSeconds) { st.fired = true; hold(); }
-                return;
-            }
-            st.down = false;
-            if (!st.fired) tap();
-        }
-
         // Each guitar keeps its own held / repeat state: with a guitar and a bass connected, one shared state
         // would make a press on one look like a release on the other (Select would open help at once, holds would fire as taps).
         class GuitarState
@@ -411,13 +390,9 @@ namespace YargAccess
                         if (ry != null && Fire(ry, gs.RvPrev)) { TextReview.Previous(); used = true; }
                         if (rb != null && Fire(rb, gs.RvNext)) { TextReview.Next(); used = true; }
                         if (rg != null && rg.wasPressedThisFrame) { TextReview.All(); used = true; }
-                        // Menu music: Select + Red = previous song, Select + Orange = next song.
+                        // The menu music keys (F5 to F8) are on the computer keyboard only (user, 2026-12-09).
                         if (!GameplayContext.InGameplay)
                         {
-                            var rr = dev.TryGetChildControl<ButtonControl>("redFret");
-                            var ro = dev.TryGetChildControl<ButtonControl>("orangeFret");
-                            if (rr != null && rr.wasPressedThisFrame) { MusicControl.Previous(); used = true; }
-                            if (ro != null && ro.wasPressedThisFrame) { MusicControl.Next(); used = true; }
                             // YARG's message of the day: Select + strum up.
                             var su = dev.TryGetChildControl<ButtonControl>("strumUp") ?? dev.TryGetChildControl<DpadControl>("dpad")?.up;
                             if (su != null && su.wasPressedThisFrame) { WhatsNew.Read(); used = true; }

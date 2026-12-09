@@ -10,7 +10,7 @@ namespace YargAccess
 {
     public class Mod : MelonMod
     {
-        public const string Version = "0.1.6";
+        public const string Version = "0.1.7";
 
         public override void OnInitializeMelon()
         {

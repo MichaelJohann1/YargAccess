@@ -227,18 +227,7 @@ namespace YargAccess
 
         static void SetKey() { _keyName = ApplyKey(_gm.Chart); }
 
-        internal static string ApplyKey(SongChart chart)
-        {
-            KeyDetect.Result key = null;
-            try { key = KeyDetect.Detect(chart); } catch { }
-            if (key != null)
-            {
-                CueBank.SetKey(key.Tonic, key.Minor);
-                return "key of " + key.Name + " (from " + key.Source + ")";
-            }
-            CueBank.SetKey(9, true);
-            return "key unknown, A minor pentatonic";
-        }
+        internal static string ApplyKey(SongChart chart) => SongKey.Apply(chart);
 
         static void Build(List<GuitarNote> notes)
         {

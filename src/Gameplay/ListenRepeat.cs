@@ -93,13 +93,14 @@ namespace YargAccess
             catch { }
             // With others playing, only player one's part is cut; everyone else plays the whole chart.
             if (!ModSettings.ListenAndRepeat || !IsPlayerOne(profile)) return 0;
-            return ModSettings.CallLength;
+            // A call length set for this song on the difficulty screen comes before the setting.
+            return SongModifiers.EffectiveCallLength(SongModifiers.CurrentHash);
         }
 
         // Player one, as SoundOwner picks it, from the live players (GameManager's player list is not
         // built yet when the charts are cut): the first human in the band's order, else the first bot.
         // No profile (nothing to compare) counts as player one.
-        static bool IsPlayerOne(YARG.Core.Game.YargProfile profile)
+        internal static bool IsPlayerOne(YARG.Core.Game.YargProfile profile)
         {
             if (profile == null) return true;
             YARG.Core.Game.YargProfile one = null;

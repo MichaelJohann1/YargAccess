@@ -522,13 +522,9 @@ namespace YargAccess
                     break;
                 case Device.Gamepad:
                     L("RT", Loc.T("read YARG's message of the day, what is new in this version"));
-                    L(Loc.T("Left stick click"), Loc.T("play or pause the music; hold it for the previous song"));
-                    L(Loc.T("Right stick click"), Loc.T("say what music is playing; hold it for the next song"));
                     break;
                 case Device.Guitar:
                     L(Loc.T("Select and strum up"), Loc.T("read YARG's message of the day, what is new in this version"));
-                    L(Loc.T("Select and Red"), Loc.T("previous song"));
-                    L(Loc.T("Select and Orange"), Loc.T("next song"));
                     break;
             }
             AddReviewKeys(L);

@@ -185,8 +185,8 @@ namespace YargAccess
                     Loc.T("RT reads YARG's message of the day, what is new in this version."),
                     Loc.T("Hold Select and strum up to read YARG's message of the day, what is new in this version.")))
                 .Replace("{music}", P(Loc.T("F5 names the song playing in the menus, F6 pauses or plays it, F7 goes back to the one before and F8 skips to the next one."),
-                    Loc.T("R3 names the song playing in the menus and L3 pauses or plays it. Hold L3 to go back to the song before, or R3 to skip to the next one."),
-                    Loc.T("Hold Select and press Red to go back to the song playing before in the menus, or Orange to skip to the next one. On the computer keyboard, F5 names the song and F6 pauses or plays it.")))
+                    Loc.T("On the computer keyboard, F5 names the song playing in the menus, F6 pauses or plays it, F7 goes back to the one before and F8 skips to the next one."),
+                    Loc.T("On the computer keyboard, F5 names the song playing in the menus, F6 pauses or plays it, F7 goes back to the one before and F8 skips to the next one.")))
                 .Replace("{hold1}", P(Loc.T("Hold 1"), Loc.T("Hold A"), Loc.T("Hold Green")))
                 .Replace("{lookahead}", ((int) Math.Round(ModSettings.LookAheadSeconds * 1000)).ToString())
                 .Replace("{drumlookahead}", ((int) Math.Round(ModSettings.DrumLookAheadSeconds * 1000)).ToString())
@@ -706,6 +706,7 @@ namespace YargAccess
                 .Page(Loc.T("Pattern length and scores"),
                     J(Loc.T("Call Length sets how many bars each pattern lasts: 1, 2 or 4, and 2 is recommended. Your turn is the same number of bars, so a busy part has more notes to remember than a sparse one. "
                     + "Your Listen and Repeat best is kept apart and read after your normal best in the song details, which the text review keys read in the song library. Replays play back the same way."),
+                    Loc.T("One song can have its own length: Accessibility Modifiers on the difficulty screen has a Call Length for that song alone."),
                     Loc.T("On vocals only percussion notes use Listen and Repeat. You sing the whole part as usual in both play styles."),
                     Loc.T("In practice mode, which the Practice Mode tutorial explains, a section is stretched to start where its pattern is played to you and to end after you have played it back.")))
                 .Page(Loc.T("Limits of Listen and Repeat"),
@@ -747,9 +748,10 @@ namespace YargAccess
                     + "The YargAccess tab holds the mod's own settings. Each one reads its description when you reach it. "
                     + "{adjust} change a value, {ok} turns a checkbox on or off, and every change is saved at once."))
                 .Page(Loc.T("Play Style and Call Length"),
-                    Loc.T("Play Style picks Listen and Repeat or Play What You Hear; the change starts with the next song. You have {style} on. The Getting Started tutorial explains both. "
+                    J(Loc.T("Play Style picks Listen and Repeat or Play What You Hear; the change starts with the next song. You have {style} on. The Getting Started tutorial explains both. "
                     + "Call Length sets how many bars each Listen and Repeat pattern lasts: 1, 2 or 4, and 2 is recommended. Your turn is the same number of bars right after it. "
-                    + "Duck Music During Listen makes the song quieter while a pattern plays, so its notes stand out, and Ducking Amount sets how much quieter. It is off at first."))
+                    + "Duck Music During Listen makes the song quieter while a pattern plays, so its notes stand out, and Ducking Amount sets how much quieter. It is off at first."),
+                    Loc.T("Call Length here applies to every song. To give one song its own length, use Accessibility Modifiers on the difficulty screen; the Difficulties tutorial explains it.")))
                 .Page(Loc.T("Look-ahead"),
                     Loc.T("With Play What You Hear, each note's sound plays a little before you must hit it. Look-ahead sets how long before, on guitar, bass and keys: you have {lookahead} milliseconds. "
                     + "Drums Look-ahead does the same on drums: you have {drumlookahead}. "
@@ -901,7 +903,9 @@ namespace YargAccess
                     + "On vocals the pitch window narrows as the difficulty rises: on Beginner any pitch counts, and on Expert you need to be within about four fifths of a semitone."))
                 .Page(Loc.T("Modifiers and presets"),
                     Loc.T("Modifiers change the chart, for example All Strums, No Kicks or Unpitched Only. Pick them under Modifiers on the difficulty screen. "
-                    + "Your profile's engine preset sets how forgiving the hit window is, and its rock meter preset sets how quickly you fail.")));
+                    + "Your profile's engine preset sets how forgiving the hit window is, and its rock meter preset sets how quickly you fail."))
+                .Page(Loc.T("Accessibility Modifiers"),
+                    Loc.T("Under Modifiers on the difficulty screen is Accessibility Modifiers, which YargAccess adds. {ok} opens it. Its settings are kept for the song you are about to play. Call Length sets how many bars each Listen and Repeat pattern lasts in this song; it shows only with Listen and Repeat on. Tone Key sets the key the note sounds play in: Follow the song uses the song's own key, or you can pick one of the 24 keys. When a song changes key, the note sounds change with it, whichever you choose. {ok} on a row lists its choices, and Done goes back.")));
 
             list.Add(new Tutorial { Name = Loc.T("Scoring and Stars") }
                 .Page(Loc.T("Points"),

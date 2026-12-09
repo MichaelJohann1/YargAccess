@@ -129,11 +129,58 @@ namespace YargAccess.Audio
         public enum Kind { Strum, HammerOn, PullOff, Tap }
 
         static readonly string[] FretIds = { "open", "green", "red", "yellow", "blue", "orange" };
-        static readonly int[] _strike = new int[6], _hammer = new int[6], _pull = new int[6], _tap = new int[6],
-            _hold = new int[6], _hit = new int[6];
-        static readonly int[] _level = new int[5];
-        static readonly Dictionary<int, int> _risers = new Dictionary<int, int>();
-        static readonly Dictionary<string, int> _drumHits = new Dictionary<string, int>();
+        // Every sound made for one key. A song with a key change has one bank per key, all made when the
+        // song starts, so changing key mid-song only swaps which bank the fields below point at.
+        class Bank
+        {
+            public int Id;
+            public bool Loaded;
+            public int[] Strike = new int[6], Hammer = new int[6], Pull = new int[6], Tap = new int[6],
+                Hold = new int[6], Hit = new int[6], Level = new int[5];
+            public Dictionary<int, int> Risers = new Dictionary<int, int>(), FillRises = new Dictionary<int, int>();
+            public Dictionary<string, int> DrumHits = new Dictionary<string, int>(), Rolls = new Dictionary<string, int>();
+            public Dictionary<string, double> PadHz = new Dictionary<string, double>();
+            public int[] CueSamples;
+        }
+
+        static readonly Dictionary<int, Bank> _banks = new Dictionary<int, Bank>();
+        static Bank _bank;
+
+        static int[] _strike, _hammer, _pull, _tap, _hold, _hit, _level;
+        static Dictionary<int, int> _risers, _fillRises;
+        static Dictionary<string, int> _drumHits, _rolls;
+        static Dictionary<string, double> _padHz;
+
+        static CueBank() { Use(BankFor(KeyId(9, true))); }
+
+        public static int KeyId(int tonic, bool minor) => ((tonic % 12 + 12) % 12) * 2 + (minor ? 1 : 0);
+
+        static Bank BankFor(int id)
+        {
+            Bank b;
+            if (!_banks.TryGetValue(id, out b)) _banks[id] = b = new Bank { Id = id };
+            return b;
+        }
+
+        // Keeps the cue list's samples with the bank they were made for.
+        static void Stash()
+        {
+            if (_bank == null) return;
+            _bank.Loaded = _loaded;
+            if (_bank.CueSamples == null) _bank.CueSamples = new int[All.Count];
+            for (int i = 0; i < All.Count; i++) _bank.CueSamples[i] = All[i].Sample;
+        }
+
+        static void Use(Bank b)
+        {
+            _bank = b;
+            _strike = b.Strike; _hammer = b.Hammer; _pull = b.Pull; _tap = b.Tap; _hold = b.Hold; _hit = b.Hit; _level = b.Level;
+            _risers = b.Risers; _fillRises = b.FillRises; _drumHits = b.DrumHits; _rolls = b.Rolls; _padHz = b.PadHz;
+            for (int i = 0; i < All.Count; i++) All[i].Sample = b.CueSamples != null ? b.CueSamples[i] : 0;
+            _loaded = b.Loaded;
+            _tonic = b.Id / 2;
+            _minor = b.Id % 2 == 1;
+        }
 
         static readonly int[] MajorSteps = { 0, 2, 4, 7, 9 };
         static readonly int[] MinorSteps = { 0, 3, 5, 7, 10 };
@@ -150,11 +197,35 @@ namespace YargAccess.Audio
         }
 
         // Note and pad sounds are always in the song key's pentatonic scale; with no key, A minor.
+        // A key whose sounds are already made is switched to at once; a new one is made at the next EnsureLoaded.
         public static void SetKey(int tonic, bool minor)
         {
-            if (_loaded && tonic == _tonic && minor == _minor) return;
-            _tonic = tonic; _minor = minor;
-            FreeAll();
+            int id = KeyId(tonic, minor);
+            if (_bank.Id == id) return;
+            Stash();
+            Use(BankFor(id));
+        }
+
+        // A song's keys: makes the sounds of each one now (so a key change mid-song costs nothing) and
+        // frees the banks of other keys. The current key is left as it was.
+        public static void Prepare(IEnumerable<int> keyIds)
+        {
+            var keep = new HashSet<int>(keyIds) { _bank.Id };
+            Stash();
+            var stale = new List<int>();
+            foreach (var kv in _banks) if (!keep.Contains(kv.Key)) stale.Add(kv.Key);
+            foreach (int id in stale) { Free(_banks[id]); _banks.Remove(id); }
+            if (!CuePlayer.Ready) return;
+            var back = _bank;
+            foreach (int id in keep)
+            {
+                var b = BankFor(id);
+                if (b.Loaded) continue;
+                Use(b);
+                EnsureLoaded();
+                Stash();
+            }
+            Use(back);
         }
 
         public static bool EnsureLoaded()
@@ -243,6 +314,7 @@ namespace YargAccess.Audio
                                                                                                   Synth.Noise(7000, 0.05, 0.0005, 0.012, 0.7, 154), 0),
                                                                                     Synth.Tone(1760, 0.06, 0.0005, 0.015, 0.9, 0.5), 0), 0.9));
                 _loaded = true;
+                _bank.Loaded = true;
                 EnsureRiser(0.3);
                 MelonLogger.Msg("CueBank: made the cue sounds, " + KeyDetect.Names[_tonic] + (_minor ? " minor" : " major") + " pentatonic");
             }
@@ -403,9 +475,6 @@ namespace YargAccess.Audio
             return CuePlayer.Play(sample, 0f, volume * Get("keygliss").Volume * MasterVolume);
         }
 
-        static readonly Dictionary<string, double> _padHz = new Dictionary<string, double>();
-        static readonly Dictionary<string, int> _rolls = new Dictionary<string, int>();
-        static readonly Dictionary<int, int> _fillRises = new Dictionary<int, int>();
 
         static float[] RollLoop(string padId, bool late)
         {
@@ -508,32 +577,18 @@ namespace YargAccess.Audio
 
         static readonly HashSet<string> Shared = new HashSet<string> { "hit", "sweep", "hammeron", "pulloff", "tap", "splevel" };
 
-        static void FreeAll()
+        // Frees a bank that is not the current one. Pro keys, glissando and pitch guide sounds do not
+        // depend on the key and are kept.
+        static void Free(Bank b)
         {
-            for (int f = 0; f <= 5; f++)
-            {
-                CuePlayer.Free(_strike[f]); CuePlayer.Free(_hammer[f]); CuePlayer.Free(_pull[f]); CuePlayer.Free(_tap[f]);
-                CuePlayer.Free(_hold[f]); CuePlayer.Free(_hit[f]);
-                _strike[f] = _hammer[f] = _pull[f] = _tap[f] = _hold[f] = _hit[f] = 0;
-            }
-            for (int n = 1; n <= 4; n++) { CuePlayer.Free(_level[n]); _level[n] = 0; }
-            foreach (var c in All) { if (!Shared.Contains(c.Id)) CuePlayer.Free(c.Sample); c.Sample = 0; }
-            foreach (var r in _risers.Values) CuePlayer.Free(r);
-            _risers.Clear();
-            foreach (var h in _drumHits.Values) CuePlayer.Free(h);
-            _drumHits.Clear();
-            foreach (var h in _rolls.Values) CuePlayer.Free(h);
-            _rolls.Clear();
-            foreach (var h in _fillRises.Values) CuePlayer.Free(h);
-            _fillRises.Clear();
-            foreach (var k in _keys.Values) { CuePlayer.Free(k.Strike); CuePlayer.Free(k.Hold); CuePlayer.Free(k.Hit); }
-            _keys.Clear();
-            foreach (var g in _glisses) CuePlayer.Free(g);
-            _glisses.Clear();
-            Generation++;
-            foreach (var g in _guides.Values) CuePlayer.Free(g);
-            _guides.Clear();
-            _loaded = false;
+            foreach (var arr in new[] { b.Strike, b.Hammer, b.Pull, b.Tap, b.Hold, b.Hit, b.Level })
+                for (int i = 0; i < arr.Length; i++) { CuePlayer.Free(arr[i]); arr[i] = 0; }
+            if (b.CueSamples != null)
+                for (int i = 0; i < All.Count; i++) { if (!Shared.Contains(All[i].Id)) CuePlayer.Free(b.CueSamples[i]); b.CueSamples[i] = 0; }
+            foreach (var d in new[] { b.Risers, b.FillRises }) { foreach (var h in d.Values) CuePlayer.Free(h); d.Clear(); }
+            foreach (var d in new[] { b.DrumHits, b.Rolls }) { foreach (var h in d.Values) CuePlayer.Free(h); d.Clear(); }
+            b.PadHz.Clear();
+            b.Loaded = false;
         }
 
         public static int Play(string id, float volume = 1f)
