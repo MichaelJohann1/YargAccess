@@ -190,8 +190,8 @@ namespace YargAccess
                 .Replace("{hold1}", P(Loc.T("Hold 1"), Loc.T("Hold A"), Loc.T("Hold Green")))
                 .Replace("{lookahead}", ModSettings.LookAheadText(false))
                 .Replace("{drumlookahead}", ModSettings.LookAheadText(true))
-                .Replace("{holdsahead}", ModSettings.HoldTonesStopAhead ? Loc.T(" Hold Tones Stop Ahead is on: a held note's tone stops before the end of the hold, as far ahead of it as the note's sound plays ahead of the hit. That is not the signal to let go. Keep the fret down until the Let go chimes play.") : "")
-                .Replace("{keyholdsahead}", ModSettings.HoldTonesStopAhead ? Loc.T(" Hold Tones Stop Ahead is on: a held key's tone stops before the end of the hold, as far ahead of it as the note's sound plays ahead of the hit. That is not the signal to let go. Keep the key down until the Let go chimes play.") : "")
+                .Replace("{holdsahead}", ModSettings.HoldReleasesFollowLookAhead ? Loc.T(" Hold Releases Follow Look-ahead is on: a held note's tone stops before the end of the hold, as far ahead of it as the note's sound plays ahead of the hit. That is not the signal to let go. Keep the fret down until the Let go chimes play.") : "")
+                .Replace("{keyholdsahead}", ModSettings.HoldReleasesFollowLookAhead ? Loc.T(" Hold Releases Follow Look-ahead is on: a held key's tone stops before the end of the hold, as far ahead of it as the note's sound plays ahead of the hit. That is not the signal to let go. Keep the key down until the Let go chimes play.") : "")
                 .Replace("{yellow}", P("3", "Y", Loc.T("Yellow")))
                 .Replace("{blue}", P("4", "X", Loc.T("Blue")))
                 .Replace("{orange}", P("5", "LB", Loc.T("Orange")))
@@ -760,10 +760,10 @@ namespace YargAccess
                     + "Look-ahead Unit and Drums Look-ahead Unit choose how it is measured. Milliseconds is a fixed offset: the same time ahead whatever the tempo. "
                     + "A note length, such as quarter notes, or beats is a dynamic offset: that many note lengths ahead at the song's tempo at that moment, so the time shortens when the song speeds up and lengthens when it slows down. "
                     + "If your hits keep coming late, raise it; if they come early, lower it. In milliseconds, 300 is recommended for guitar, and 200 for drums, which have no fret to reach."))
-                .Page(Loc.T("Hold Tones Stop Ahead"),
-                    Loc.T("Hold Tones Stop Ahead is off at first. Off: a held note's tone lasts until the end of the hold, where the Let go chimes play. "
-                    + "On: the tone stops one Look-ahead before the end, so a hold is cued ahead of time like every other note, and holds on one fret don't pile up and blur. "
-                    + "The Let go chimes still play at the real end of the hold. Wait for them, not for the tone to stop, before you let go. "
+                .Page(Loc.T("Hold Releases Follow Look-ahead"),
+                    Loc.T("Hold Releases Follow Look-ahead is on at first, and recommended. On: a held note's tone stops one Look-ahead before the end of the hold, just as it started one Look-ahead before the note, so a hold is cued ahead of time like every other note, and holds on one fret don't pile up and blur. "
+                    + "Off: the tone lasts until the end of the hold. "
+                    + "Either way, the Let go chimes play at the real end of the hold, and the setting doesn't change how long you must hold a note. Wait for the chimes, not for the tone to stop, before you let go. "
                     + "It works in Play What You Hear only; Listen and Repeat is not changed."))
                 .Page(Loc.T("Vocals"),
                     Loc.T("Pitch Guide plays a soft tone at each new note's pitch just before you sing it. "
