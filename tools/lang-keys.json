@@ -598,7 +598,7 @@
     "Now playing, {0}, by {1}",
     "Numbers",
     "Off",
-    "Off: a held note's tone lasts until you can let go, where the Let go chime plays. On: the tone stops one Look-ahead before that, the same offset it started ahead by, so the whole hold is cued ahead of time and the tones of holds on the same fret don't pile up and blur. The Let go chime still plays when you can really let go. For guitar, bass, keys and pro keys.",
+    "Off: a held note's tone lasts until you can let go, where the Let go chime plays. On: the tone stops one Look-ahead before that, the same offset it started ahead by, so the whole hold is cued ahead of time and the tones of holds on the same fret don't pile up and blur. The Let go chime still plays when you can really let go. For guitar, bass, keys and pro keys, in Play What You Hear only. Listen and Repeat is not changed.",
     "On Beginner every note can be hit with any fret or pad, so you only play in time; pro keys has no Beginner, and on vocals Beginner accepts any pitch. On guitar, Easy usually uses three frets, Medium four, and Hard and Expert all five. Each step up adds notes and faster passages.",
     "On a guitar, tilt it up or press Select to turn star power on.",
     "On drums star power turns on in a fill, which comes only while star power is ready. A slow rise plays through the fill and ends on its last note: hit that note to turn star power on. Listen.",

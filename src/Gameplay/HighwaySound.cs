@@ -423,7 +423,7 @@ namespace YargAccess
             bool held = holdEnd - e.Time >= MinHold && holdStop > (e.HasCall ? e.Call : e.Time);
             // Hold Tones Stop Ahead: the tone lets go as far before the Let go chime as it started before
             // the note, so the whole hold is cued ahead and holds on one fret do not pile up.
-            if (!e.HasCall && ModSettings.HoldsAhead.Value) holdStop -= e.Lead;
+            if (!e.HasCall && ModSettings.HoldTonesStopAhead) holdStop -= e.Lead;
             for (int f = 0; f <= 5; f++)
             {
                 if (f == 0 ? !e.Open : (e.Open || (e.Mask & (1 << f)) == 0)) continue;

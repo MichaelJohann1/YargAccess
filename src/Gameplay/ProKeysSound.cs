@@ -353,7 +353,7 @@ namespace YargAccess
                 {
                     int hc = CueBank.StartKeyHold(MidiOf(key), PanOf(key));
                     // Hold Tones Stop Ahead: see HighwaySound.PlayEvent.
-                    if (hc != 0) _holds.Add(new Hold { Channel = hc, StopAt = !e.HasCall && ModSettings.HoldsAhead.Value ? stop - e.Lead : stop });
+                    if (hc != 0) _holds.Add(new Hold { Channel = hc, StopAt = !e.HasCall && ModSettings.HoldTonesStopAhead ? stop - e.Lead : stop });
                 }
             }
             _lastCueTime = e.Time;
