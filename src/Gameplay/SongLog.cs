@@ -41,6 +41,7 @@ namespace YargAccess
                 + ", Drums Look-ahead " + CueLead.Describe(true)
                 + ", Beat Ticks " + OnOff(ModSettings.BeatTicks.Value)
                 + ", Cue Repeated Notes " + OnOff(ModSettings.CueRepeats.Value)
+                + ", Hold Tones Stop Ahead " + OnOff(ModSettings.HoldsAhead.Value)
                 + ", Mono Sound " + OnOff(ModSettings.MonoCues.Value)
                 + ", Announce Time Signatures " + OnOff(ModSettings.TimeSignatureSpeech.Value)
                 + ", Pitch Guide " + OnOff(ModSettings.PitchGuide.Value)

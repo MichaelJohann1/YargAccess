@@ -64,6 +64,7 @@ namespace YargAccess
         }
         public static ToggleSetting CueRepeats { get; private set; }
         public static ToggleSetting MonoCues { get; private set; }
+        public static ToggleSetting HoldsAhead { get; private set; }
         public static ToggleSetting TimeSignatureSpeech { get; private set; }
         public static ToggleSetting BeatTicks { get; private set; }
         public static ToggleSetting PitchGuide { get; private set; }
@@ -186,6 +187,10 @@ namespace YargAccess
             CueRepeats = new ToggleSetting(repeats.Value, v => { repeats.Value = v; Save(); });
             Register("CueRepeats", Loc.T("Cue Repeated Notes"),
                 Loc.T("On: every note plays its sound ahead. Off: a run of the same fret or chord plays only the first one and holds its tone through the run, so busy passages stay readable: keep the fret down and strum on the hit bar sounds. Drums always play every note."), CueRepeats);
+
+            HoldsAhead = Toggle("HoldsAhead", false);
+            Register("HoldsAhead", Loc.T("Hold Tones Stop Ahead"),
+                Loc.T("Off: a held note's tone lasts until you can let go, where the Let go chime plays. On: the tone stops one Look-ahead before that, the same offset it started ahead by, so the whole hold is cued ahead of time and the tones of holds on the same fret don't pile up and blur. The Let go chime still plays when you can really let go. For guitar, bass, keys and pro keys."), HoldsAhead);
 
             var mono = _category.CreateEntry("MonoCues", false);
             MonoCues = new ToggleSetting(mono.Value, v => { mono.Value = v; Save(); });
