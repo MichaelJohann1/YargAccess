@@ -333,6 +333,9 @@ namespace YargAccess
             return unit;
         }
 
+        // The look-ahead as it reads in a sentence, such as "300 milliseconds" or "2 quarter notes".
+        public static string LookAheadText(bool drums) { return StepName(CueLead.Unit(drums), CueLead.Step(drums), false); }
+
         static string StepName(string unit, int n, bool recommended)
         {
             switch (unit)
