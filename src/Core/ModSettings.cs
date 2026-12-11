@@ -156,10 +156,10 @@ namespace YargAccess
 
             NamedDropdown ahead, drumAhead;
             LookAheadUnit = AddLookAhead("LookAhead", Loc.T("Look-ahead"), Loc.T("Look-ahead Unit"), "LookAheadMs", 300, out ahead,
-                Loc.T("How long before you must hit a note its sound plays, for guitar, bass and keys. Play what you hear as soon as you hear it. Raise it if you hit late, lower it if you hit early. 300 is recommended: time to hear the note, reach the fret and strum."));
+                Loc.T("How far ahead of a note its sound plays, for guitar, bass and keys, in the unit set above. In milliseconds this is a fixed offset: play what you hear as soon as you hear it, and raise it if you hit late or lower it if you hit early. 300 is recommended: time to hear the note, reach the fret and strum. In a note length or beats it is a dynamic offset: that many of them ahead, at the song's tempo at that moment."));
             LookAhead = ahead;
             DrumLookAheadUnit = AddLookAhead("DrumLookAhead", Loc.T("Drums Look-ahead"), Loc.T("Drums Look-ahead Unit"), "DrumLookAheadMs", 200, out drumAhead,
-                Loc.T("How long before you must hit a drum note its sound plays. Hit what you hear as soon as you hear it. 200 is recommended: drums have no fret to reach, so the sound can come closer to the hit than on guitar."));
+                Loc.T("How far ahead of a drum note its sound plays, in the unit set above. In milliseconds this is a fixed offset: hit what you hear as soon as you hear it. 200 is recommended: drums have no fret to reach, so the sound can come closer to the hit than on guitar. In a note length or beats it is a dynamic offset: that many of them ahead, at the song's tempo at that moment."));
             DrumLookAhead = drumAhead;
 
             var guide = _category.CreateEntry("PitchGuide", true);
@@ -304,7 +304,7 @@ namespace YargAccess
             unit.Add("half", Loc.T("Half notes"));
             unit.Add("beat", Loc.T("Beats of the time signature"));
             Register(id + "Unit", unitRowName,
-                Loc.T("How Look-ahead is measured. Milliseconds is a fixed time. A note length or beats plays each sound that many of them before you hit it, counted along the song, so the time follows the tempo: slower parts give you longer and faster parts less. Beats are those of the time signature, an eighth note in 6 8 time and a quarter note in 4 4, and change where the time signature changes. The next setting sets how many."), unit);
+                Loc.T("Look-ahead is either a fixed offset or a dynamic one. Milliseconds is fixed: every sound plays the same amount of time before you hit it, whatever the tempo. A note length or beats is dynamic: every sound plays that many note lengths before you hit it, at the tempo the song has at that moment. When the song speeds up the time gets shorter and when it slows down the time gets longer, but the sound always sits the same distance ahead in the music. Beats are those of the time signature, an eighth note in 6 8 time and a quarter note in 4 4, and change where the time signature changes. The next setting sets how many."), unit);
 
             var legacy = _category.CreateEntry(legacyKey, legacyMs.ToString());
             var stepPref = _category.CreateEntry(id + "Step", "");

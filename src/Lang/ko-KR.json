@@ -366,8 +366,6 @@
   "Hopos strummed": "스트럼한 해머온과 풀오프",
   "How far ahead the highway shows notes. It only changes what is drawn.": "하이웨이에 노트가 얼마나 앞서 보이는지. 그려지는 것만 바뀝니다.",
   "How fast notes scroll down the highway. It only changes what is drawn; the mod's sounds play at the same times.": "노트가 하이웨이를 내려오는 속도. 그려지는 것만 바뀌며, 모드의 소리는 같은 시간에 납니다.",
-  "How long before you must hit a drum note its sound plays. Hit what you hear as soon as you hear it. 200 is recommended: drums have no fret to reach, so the sound can come closer to the hit than on guitar.": "드럼 노트를 쳐야 할 때보다 얼마나 먼저 소리가 나는지. 들리면 바로 치세요. 200을 권장합니다. 드럼은 손을 뻗을 프렛이 없어서 기타보다 소리가 타격에 더 가까워도 됩니다.",
-  "How long before you must hit a note its sound plays, for guitar, bass and keys. Play what you hear as soon as you hear it. Raise it if you hit late, lower it if you hit early. 300 is recommended: time to hear the note, reach the fret and strum.": "기타, 베이스, 키에서 노트를 쳐야 할 때보다 얼마나 먼저 소리가 나는지. 들리면 바로 연주하세요. 늦게 치면 올리고, 일찍 치면 낮추세요. 300을 권장합니다. 노트를 듣고, 프렛에 손을 뻗고, 스트럼할 시간입니다.",
   "How long you can let go of a held note before the hold counts as dropped.": "홀드 노트에서 얼마나 손을 떼도 홀드가 끊기지 않는지.",
   "How much the highway's image ripples as it scrolls.": "하이웨이 이미지가 흘러가면서 얼마나 일렁이는지.",
   "How much the side image ripples as it scrolls.": "옆면 이미지가 흘러가면서 얼마나 일렁이는지.",
@@ -1521,7 +1519,6 @@
   "Quarter notes": "4분음표",
   "Half notes": "2분음표",
   "Beats of the time signature": "박자표의 박",
-  "How Look-ahead is measured. Milliseconds is a fixed time. A note length or beats plays each sound that many of them before you hit it, counted along the song, so the time follows the tempo: slower parts give you longer and faster parts less. Beats are those of the time signature, an eighth note in 6 8 time and a quarter note in 4 4, and change where the time signature changes. The next setting sets how many.": "예고 시간을 어떻게 재는지 정합니다. 밀리초는 고정된 시간입니다. 음표 길이나 박을 고르면 노래를 따라 센 그 개수만큼 노트를 치기 전에 소리가 납니다. 그래서 시간이 템포를 따라가, 느린 부분은 더 길고 빠른 부분은 더 짧습니다. 박은 박자표의 박으로, 6 8박자에서는 8분음표, 4 4박자에서는 4분음표이며 박자표가 바뀌는 곳에서 바뀝니다. 다음 설정에서 개수를 정합니다.",
   "{0} sixteenth note": "16분음표 {0}개",
   "{0} sixteenth notes": "16분음표 {0}개",
   "{0} eighth note": "8분음표 {0}개",
@@ -1531,5 +1528,8 @@
   "{0} half note": "2분음표 {0}개",
   "{0} half notes": "2분음표 {0}개",
   "{0} beat": "{0}박",
-  "{0} beats": "{0}박"
+  "{0} beats": "{0}박",
+  "Look-ahead is either a fixed offset or a dynamic one. Milliseconds is fixed: every sound plays the same amount of time before you hit it, whatever the tempo. A note length or beats is dynamic: every sound plays that many note lengths before you hit it, at the tempo the song has at that moment. When the song speeds up the time gets shorter and when it slows down the time gets longer, but the sound always sits the same distance ahead in the music. Beats are those of the time signature, an eighth note in 6 8 time and a quarter note in 4 4, and change where the time signature changes. The next setting sets how many.": "예고 시간은 고정 오프셋일 수도, 동적 오프셋일 수도 있습니다. 밀리초는 고정입니다. 템포와 상관없이 항상 같은 시간만큼 먼저 소리가 납니다. 음표 길이나 박은 동적입니다. 그 순간 곡의 템포에서 정한 개수의 길이만큼 먼저 소리가 납니다. 곡이 빨라지면 시간이 짧아지고 느려지면 길어지지만, 소리는 항상 음악에서 같은 거리만큼 앞에 있습니다. 박은 박자표의 박으로, 6 8박자에서는 8분음표, 4 4박자에서는 4분음표이며 박자표가 바뀌는 곳에서 바뀝니다. 다음 설정에서 개수를 정합니다.",
+  "How far ahead of a note its sound plays, for guitar, bass and keys, in the unit set above. In milliseconds this is a fixed offset: play what you hear as soon as you hear it, and raise it if you hit late or lower it if you hit early. 300 is recommended: time to hear the note, reach the fret and strum. In a note length or beats it is a dynamic offset: that many of them ahead, at the song's tempo at that moment.": "기타, 베이스, 키보드에서 노트보다 얼마나 먼저 소리가 나는지를 위에서 고른 단위로 정합니다. 밀리초에서는 고정 오프셋입니다. 들리는 즉시 연주하고, 늦게 치면 늘리고 일찍 치면 줄이세요. 300이 권장입니다. 음을 듣고, 프렛으로 손을 옮기고, 스트럼할 시간입니다. 음표 길이나 박에서는 동적 오프셋으로, 곡의 그 순간 템포에서 그 개수만큼 먼저 소리가 납니다.",
+  "How far ahead of a drum note its sound plays, in the unit set above. In milliseconds this is a fixed offset: hit what you hear as soon as you hear it. 200 is recommended: drums have no fret to reach, so the sound can come closer to the hit than on guitar. In a note length or beats it is a dynamic offset: that many of them ahead, at the song's tempo at that moment.": "드럼 노트보다 얼마나 먼저 소리가 나는지를 위에서 고른 단위로 정합니다. 밀리초에서는 고정 오프셋입니다. 들리는 즉시 치세요. 200이 권장입니다. 드럼에는 손을 옮길 프렛이 없어서 기타보다 소리가 치는 순간에 더 가까워도 됩니다. 음표 길이나 박에서는 동적 오프셋으로, 곡의 그 순간 템포에서 그 개수만큼 먼저 소리가 납니다."
 }

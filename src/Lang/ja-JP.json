@@ -366,8 +366,6 @@
   "Hopos strummed": "ストラムしたHOPO",
   "How far ahead the highway shows notes. It only changes what is drawn.": "ハイウェイがどれだけ先のノーツを表示するか。表示だけが変わります。",
   "How fast notes scroll down the highway. It only changes what is drawn; the mod's sounds play at the same times.": "ノーツがハイウェイを流れる速さ。表示だけが変わり、このModの音は同じタイミングで鳴ります。",
-  "How long before you must hit a drum note its sound plays. Hit what you hear as soon as you hear it. 200 is recommended: drums have no fret to reach, so the sound can come closer to the hit than on guitar.": "ドラムのノーツを叩くべき瞬間のどれだけ前に音が鳴るか。聞こえたらすぐに叩きます。推奨は200です。ドラムには押さえるフレットがないので、ギターより叩く瞬間に近くても大丈夫です。",
-  "How long before you must hit a note its sound plays, for guitar, bass and keys. Play what you hear as soon as you hear it. Raise it if you hit late, lower it if you hit early. 300 is recommended: time to hear the note, reach the fret and strum.": "ギター、ベース、キーボードで、ノーツを弾くべき瞬間のどれだけ前に音が鳴るか。聞こえたらすぐに演奏します。遅れてヒットするなら上げ、早すぎるなら下げます。推奨は300です。ノーツを聞き、フレットを押さえ、ストラムする時間です。",
   "How long you can let go of a held note before the hold counts as dropped.": "ロングノーツを離していられる時間。それを超えるとホールド失敗になります。",
   "How much the highway's image ripples as it scrolls.": "スクロール中にハイウェイの画像がどれだけ波打つか。",
   "How much the side image ripples as it scrolls.": "スクロール中に両側の画像がどれだけ波打つか。",
@@ -1521,7 +1519,6 @@
   "Quarter notes": "4分音符",
   "Half notes": "2分音符",
   "Beats of the time signature": "拍子記号の拍",
-  "How Look-ahead is measured. Milliseconds is a fixed time. A note length or beats plays each sound that many of them before you hit it, counted along the song, so the time follows the tempo: slower parts give you longer and faster parts less. Beats are those of the time signature, an eighth note in 6 8 time and a quarter note in 4 4, and change where the time signature changes. The next setting sets how many.": "先読みをどう測るかを決めます。ミリ秒は一定の時間です。音符の長さや拍を選ぶと、曲に沿って数えたその個数分だけ、ノーツを叩く前に音が鳴ります。そのため時間はテンポに合わせて変わり、遅い部分では長く、速い部分では短くなります。拍は拍子記号の拍で、6 8拍子なら8分音符、4 4拍子なら4分音符になり、拍子記号が変わる所で変わります。次の設定で個数を決めます。",
   "{0} sixteenth note": "16分音符{0}個",
   "{0} sixteenth notes": "16分音符{0}個",
   "{0} eighth note": "8分音符{0}個",
@@ -1531,5 +1528,8 @@
   "{0} half note": "2分音符{0}個",
   "{0} half notes": "2分音符{0}個",
   "{0} beat": "{0}拍",
-  "{0} beats": "{0}拍"
+  "{0} beats": "{0}拍",
+  "Look-ahead is either a fixed offset or a dynamic one. Milliseconds is fixed: every sound plays the same amount of time before you hit it, whatever the tempo. A note length or beats is dynamic: every sound plays that many note lengths before you hit it, at the tempo the song has at that moment. When the song speeds up the time gets shorter and when it slows down the time gets longer, but the sound always sits the same distance ahead in the music. Beats are those of the time signature, an eighth note in 6 8 time and a quarter note in 4 4, and change where the time signature changes. The next setting sets how many.": "先読みには、固定のオフセットと動的なオフセットがあります。ミリ秒は固定で、テンポに関係なく、叩く一定の時間前に毎回音が鳴ります。音符の長さや拍は動的で、その時点の曲のテンポで、選んだ個数分の長さだけ前に音が鳴ります。曲が速くなると時間は短く、遅くなると長くなりますが、音は常に音楽上で同じ距離だけ先にあります。拍は拍子記号の拍で、6 8拍子なら8分音符、4 4拍子なら4分音符になり、拍子記号が変わる所で変わります。次の設定で個数を決めます。",
+  "How far ahead of a note its sound plays, for guitar, bass and keys, in the unit set above. In milliseconds this is a fixed offset: play what you hear as soon as you hear it, and raise it if you hit late or lower it if you hit early. 300 is recommended: time to hear the note, reach the fret and strum. In a note length or beats it is a dynamic offset: that many of them ahead, at the song's tempo at that moment.": "ギター、ベース、キーボードで、ノーツのどれだけ前に音が鳴るかを、上で選んだ単位で決めます。ミリ秒では固定のオフセットです。聞こえたらすぐに演奏し、叩くのが遅れるなら大きく、早すぎるなら小さくします。300が推奨です。音を聞き、フレットに手を伸ばし、ストラムする時間があります。音符の長さや拍では動的なオフセットで、その時点の曲のテンポでその個数分だけ前に鳴ります。",
+  "How far ahead of a drum note its sound plays, in the unit set above. In milliseconds this is a fixed offset: hit what you hear as soon as you hear it. 200 is recommended: drums have no fret to reach, so the sound can come closer to the hit than on guitar. In a note length or beats it is a dynamic offset: that many of them ahead, at the song's tempo at that moment.": "ドラムのノーツのどれだけ前に音が鳴るかを、上で選んだ単位で決めます。ミリ秒では固定のオフセットです。聞こえたらすぐに叩きます。200が推奨です。ドラムには手を伸ばすフレットがないので、ギターより叩く瞬間に近づけられます。音符の長さや拍では動的なオフセットで、その時点の曲のテンポでその個数分だけ前に鳴ります。"
 }
