@@ -11,7 +11,11 @@ namespace YargAccess
     {
         static bool _logged;
 
-        public static void Reset() => _logged = false;
+        public static void Reset()
+        {
+            _logged = false;
+            InputLog.Finish();
+        }
 
         public static void Tick()
         {
@@ -21,6 +25,7 @@ namespace YargAccess
             _logged = true;
             try { MelonLogger.Msg(Describe(gm)); }
             catch (Exception ex) { ModLog.Warn("SongLog", ex); }
+            InputLog.Start(gm);
         }
 
         static string Describe(YARG.Gameplay.GameManager gm)

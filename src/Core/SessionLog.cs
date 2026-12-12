@@ -18,10 +18,11 @@ namespace YargAccess
             try
             {
                 InputSystem.onDeviceChange += OnDeviceChange;
-                YARG.Player.PlayerContainer.PlayerAdded += p => LogPlayer("Profile connected", p);
+                YARG.Player.PlayerContainer.PlayerAdded += p => { LogPlayer("Profile connected", p); LogBinds(p); };
                 YARG.Player.PlayerContainer.PlayerRemoved += p => LogPlayer("Profile disconnected", p);
             }
             catch (Exception ex) { ModLog.Warn("SessionLog.Install", ex); }
+            ProfileLog.Install();
         }
 
         static void OnDeviceChange(InputDevice device, InputDeviceChange change)
@@ -61,6 +62,12 @@ namespace YargAccess
                     + ", " + p.Profile.CurrentInstrument + ", devices: " + Devices(p));
             }
             catch (Exception ex) { ModLog.Warn("SessionLog.LogPlayer", ex); }
+        }
+
+        static void LogBinds(YARG.Player.YargPlayer p)
+        {
+            try { if (p != null && !p.Profile.IsBot) MelonLogger.Msg("Binds for " + p.Profile.Name + ", " + p.Profile.GameMode + ":\n" + ProfileLog.Binds(p)); }
+            catch (Exception ex) { ModLog.Warn("SessionLog.LogBinds", ex); }
         }
 
         public static string Devices(YARG.Player.YargPlayer p)
