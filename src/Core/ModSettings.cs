@@ -67,7 +67,6 @@ namespace YargAccess
         public static ToggleSetting HoldReleases { get; private set; }
         // Hold Releases Follow Look-ahead applies to Play What You Hear only.
         public static bool HoldReleasesFollowLookAhead => HoldReleases != null && HoldReleases.Value && !ListenAndRepeat;
-        public static ToggleSetting CuesFollowMusicVolume { get; private set; }
         public static ToggleSetting TimeSignatureSpeech { get; private set; }
         public static ToggleSetting BeatTicks { get; private set; }
         public static ToggleSetting PitchGuide { get; private set; }
@@ -200,11 +199,6 @@ namespace YargAccess
             Register("MonoCues", Loc.T("Mono Sound"),
                 Loc.T("On: every accessibility cue plays in the centre, the same in both ears, for players who hear with one ear or play on one speaker. Lanes are still told apart by pitch, which rises from left to right. YARG's own sounds and the song are not changed."), MonoCues);
 
-            var follow = _category.CreateEntry("CuesFollowMusicVolume", false);
-            CuesFollowMusicVolume = new ToggleSetting(follow.Value, v => { follow.Value = v; Save(); });
-            Register("CuesFollowMusicVolume", Loc.T("Cues Follow Music Volume"),
-                Loc.T("Off, the default: the accessibility cues keep their own level when you lower YARG's master music volume, so you can turn the music down to hear the cues better. Use Accessibility Cues Master Volume to set their level. On: the master music volume scales the cues along with everything else. Off works by raising the cues to cancel the master music volume's scaling, so it has a limit: below about 10 percent the cues start to fall again."), CuesFollowMusicVolume);
-
             // Note sounds always match the song's key; A minor until a song sets one.
             Audio.CueBank.SetKey(9, true);
 
@@ -309,7 +303,17 @@ namespace YargAccess
         {
             var unitPref = _category.CreateEntry(id + "Unit", "ms");
             if (!CueLead.IsUnit(unitPref.Value)) unitPref.Value = "ms";
-            var unit = new NamedDropdown(unitPref.Value, v => { unitPref.Value = v; Save(); });
+            var legacy = _category.CreateEntry(legacyKey, legacyMs.ToString());
+            var stepPref = _category.CreateEntry(id + "Step", "");
+            // The launcher's song preview reads the old millisecond entry, so it is kept in step while the unit
+            // is milliseconds. In a note length or beats the preview keeps the last millisecond value.
+            Action sync = () =>
+            {
+                int k;
+                if (unitPref.Value == "ms" && int.TryParse(stepPref.Value, out k) && k >= 1 && k <= CueLead.Steps)
+                    legacy.Value = CueLead.MsSteps[k - 1].ToString();
+            };
+            var unit = new NamedDropdown(unitPref.Value, v => { unitPref.Value = v; sync(); Save(); });
             unit.Add("ms", Loc.T("Milliseconds"));
             unit.Add("sixteenth", Loc.T("Sixteenth notes"));
             unit.Add("eighth", Loc.T("Eighth notes"));
@@ -319,8 +323,6 @@ namespace YargAccess
             Register(id + "Unit", unitRowName,
                 Loc.T("Look-ahead is either a fixed offset or a dynamic one. Milliseconds is fixed: every sound plays the same amount of time before you hit it, whatever the tempo. A note length or beats is dynamic: every sound plays that many note lengths before you hit it, at the tempo the song has at that moment. When the song speeds up the time gets shorter and when it slows down the time gets longer, but the sound always sits the same distance ahead in the music. Beats are those of the time signature, an eighth note in 6 8 time and a quarter note in 4 4, and change where the time signature changes. The next setting sets how many."), unit);
 
-            var legacy = _category.CreateEntry(legacyKey, legacyMs.ToString());
-            var stepPref = _category.CreateEntry(id + "Step", "");
             int step;
             if (!int.TryParse(stepPref.Value, out step) || step < 1 || step > CueLead.Steps)
             {
@@ -329,7 +331,7 @@ namespace YargAccess
                 stepPref.Value = step.ToString();
             }
             int recommended = Array.IndexOf(CueLead.MsSteps, legacyMs) + 1;
-            steps = new NamedDropdown(step.ToString(), v => { stepPref.Value = v; Save(); });
+            steps = new NamedDropdown(step.ToString(), v => { stepPref.Value = v; sync(); Save(); });
             for (int i = 1; i <= CueLead.Steps; i++)
             {
                 int n = i;

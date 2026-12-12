@@ -73,21 +73,22 @@ namespace YargAccess.Audio
             }
         }
 
-        // YARG's master music volume is a BASS global sample and stream volume, and a channel's level is its own volume
-        // times the global one, so turning the music down turns these cues down with it. YARG's crowd sounds are
-        // samples too, so the global is left alone and each cue's own volume is raised by the opposite amount
-        // instead (BASS takes volumes above 1 as amplification). Unless Cues Follow Music Volume is on. Capped at
-        // ten times, which is a master music volume of 10 percent.
+        // The cues ignore YARG's master music volume: only the Accessibility Cues volumes set their level.
+        // YARG's master music volume is a BASS global sample and stream volume, and BASS plays a channel at its own
+        // volume times the global one. The global is left alone (YARG's crowd sounds are samples too), so each cue's
+        // channel volume is divided by the global instead, and what you hear is the cue's own level: never louder
+        // than with the music at full, and never quieter as the music goes down. At a master music volume of 0
+        // BASS plays nothing, cues included.
         static float Scaled(float volume)
         {
+            float v = Clamp(volume, 0f, 1f);
             try
             {
-                if (ModSettings.CuesFollowMusicVolume == null || ModSettings.CuesFollowMusicVolume.Value) return Clamp(volume, 0f, 1f);
                 int global = Bass.GlobalSampleVolume;
-                float lift = global > 0 && global < 10000 ? Math.Min(10f, 10000f / global) : 1f;
-                return Clamp(volume * lift, 0f, 10f);
+                if (global > 0 && global < 10000) v *= 10000f / global;
             }
-            catch { return Clamp(volume, 0f, 1f); }
+            catch { }
+            return v;
         }
 
         public static bool Beep(double frequencyHz, double seconds, float pan = 0f, float volume = 0.5f)
