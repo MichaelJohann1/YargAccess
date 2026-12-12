@@ -141,6 +141,8 @@ namespace YargAccess
                 if (!paused)
                 {
                     if (kb.f2Key.wasPressedThisFrame && !FileBrowserNavigator.IsActive) WhatsNew.Read();
+                    if (kb.f3Key.wasPressedThisFrame && !GameplayContext.InGameplay && !typing && !FileBrowserNavigator.IsActive
+                        && !DialogNavigator.IsActive) SettingsShortcut.Open();
                     if (kb.f5Key.wasPressedThisFrame) MusicControl.AnnounceNowPlaying();
                     if (kb.f6Key.wasPressedThisFrame) MusicControl.TogglePlay();
                     if (kb.f7Key.wasPressedThisFrame) MusicControl.Previous();

@@ -517,6 +517,7 @@ namespace YargAccess
                     L("F5", Loc.T("say what music is playing"));
                     L("F6", Loc.T("play or pause the music"));
                     L("F2", Loc.T("read YARG's message of the day, what is new in this version"));
+                    L("F3", Loc.T("open the YargAccess settings"));
                     L("F7", Loc.T("previous song"));
                     L("F8", Loc.T("next song"));
                     break;

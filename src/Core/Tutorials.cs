@@ -195,6 +195,9 @@ namespace YargAccess
                 .Replace("{whatsnew}", P(Loc.T("F2 reads YARG's message of the day, what is new in this version."),
                     Loc.T("RT reads YARG's message of the day, what is new in this version."),
                     Loc.T("Hold Select and strum up to read YARG's message of the day, what is new in this version.")))
+                .Replace("{settingskey}", P(Loc.T("F3 opens the YargAccess settings from any menu."),
+                    Loc.T("On the computer keyboard, F3 opens the YargAccess settings from any menu."),
+                    Loc.T("On the computer keyboard, F3 opens the YargAccess settings from any menu.")))
                 .Replace("{music}", P(Loc.T("F5 names the song playing in the menus, F6 pauses or plays it, F7 goes back to the one before and F8 skips to the next one."),
                     Loc.T("On the computer keyboard, F5 names the song playing in the menus, F6 pauses or plays it, F7 goes back to the one before and F8 skips to the next one."),
                     Loc.T("On the computer keyboard, F5 names the song playing in the menus, F6 pauses or plays it, F7 goes back to the one before and F8 skips to the next one.")))
@@ -618,7 +621,7 @@ namespace YargAccess
                     + "A drum kit or MIDI keyboard moves through the menus with the menu buttons bound on its profile."))
                 .Page(Loc.T("Help and other keys"),
                     J(Loc.T("Two things help while you learn. {help} {review}"),
-                    Loc.T("{music} {whatsnew}")))
+                    Loc.T("{music} {whatsnew}") + " {settingskey}"))
                 .Page(Loc.T("Your first song"),
                     Loc.T("Five steps get you to your first song. First, get some songs. Second, set up a profile for your keyboard, controller or guitar. "
                     + "Third, learn what happens in a song and which play style you want. "
