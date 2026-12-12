@@ -23,7 +23,7 @@ namespace YargAccess
 
         class Event
         {
-            public double Time, End, Safe, RunEnd, RunSafe, Cue, Lead, Gap = double.PositiveInfinity;
+            public double Time, End, Safe, RunEnd, RunSafe, Cue, Gap = double.PositiveInfinity;
             public readonly List<int> Keys = new List<int>();
             public readonly List<double> KeySafe = new List<double>();
             public int Mask;
@@ -48,8 +48,7 @@ namespace YargAccess
         static readonly List<int> _lastCue = new List<int>();
         static int _ei, _ci, _ri, _generation = -1;
         static double _lastTime = double.NaN, _lastCueTime = -999, _lastSpark = -999;
-        static string _builtLook;
-        static double _builtSpeed = -1;
+        static double _builtLead = -1, _builtSpeed = -1;
         static float _levelAt = -1, _dropAt = -1, _missAt = -1;
         static int _hits, _misses, _overhits;
         static double _offsetSum, _absOffsetSum;
@@ -77,8 +76,7 @@ namespace YargAccess
             _gm = null;
             _player = null;
             _events.Clear(); _releases.Clear(); _order.Clear(); _lastCue.Clear();
-            _builtLook = null;
-            _builtSpeed = -1;
+            _builtLead = _builtSpeed = -1;
             _ei = _ci = _ri = 0;
             _lastTime = double.NaN;
         }
@@ -248,18 +246,14 @@ namespace YargAccess
 
         static void Schedule()
         {
+            double lead = ModSettings.LookAheadSeconds;
             double speed = SongSpeed();
-            var sync = _gm.Chart.SyncTrack;
-            foreach (var e in _events)
-            {
-                e.Lead = CueLead.Before(sync, false, e.Time, speed);
-                e.Cue = e.HasCall ? e.Call : e.Time - e.Lead;
-            }
+            foreach (var e in _events) e.Cue = e.HasCall ? e.Call : e.Time - lead * speed;
             _order.Clear();
             for (int i = 0; i < _events.Count; i++) _order.Add(i);
             _order.Sort((a, b) => { int c = _events[a].Cue.CompareTo(_events[b].Cue); return c != 0 ? c : a.CompareTo(b); });
-            CueBank.EnsureRiser(_events.Count > 0 ? CueLead.RiserSeconds(_events[0].Lead, speed) : CueLead.NominalSeconds(false));
-            _builtLook = CueLead.Key(false);
+            CueBank.EnsureRiser(lead);
+            _builtLead = lead;
             _builtSpeed = speed;
             _ei = _ci = _ri = 0;
             _lastTime = double.NaN;
@@ -278,7 +272,7 @@ namespace YargAccess
             try
             {
                 double now = GameplayContext.CueTime(_gm, _player);
-                if (CueLead.Key(false) != _builtLook || SongSpeed() != _builtSpeed) { Silence(); Schedule(); }
+                if (ModSettings.LookAheadSeconds != _builtLead || SongSpeed() != _builtSpeed) { Silence(); Schedule(); }
                 if (double.IsNaN(_lastTime) || now < _lastTime - 0.05 || now > _lastTime + 0.5) Seek(now);
                 _lastTime = now;
 
@@ -293,6 +287,7 @@ namespace YargAccess
                 for (int h = _holds.Count - 1; h >= 0; h--)
                     if (_holds[h].StopAt <= now) { CuePlayer.FadeOut(_holds[h].Channel, 25); _holds.RemoveAt(h); }
 
+                double lead = _builtLead * _builtSpeed;
                 while (_ei < _order.Count && _events[_order[_ei]].Cue <= now)
                 {
                     int i = _order[_ei];
@@ -302,14 +297,14 @@ namespace YargAccess
                         if (e.Gliss) { if (e.GlissSample != 0) CueBank.PlayGliss(e.GlissSample, 0.8f); }
                         else if (ModSettings.CueRepeats.Value || !e.Repeat || e.HasCall) Fire(e);
                         if (e.Star) Sparkle(e);
-                        if (!e.Gliss && !e.HasCall && e.Gap >= e.Lead + 0.02) CueBank.PlayRiser(CueLead.RiserSeconds(e.Lead, _builtSpeed), 0.8f);
+                        if (!e.Gliss && !e.HasCall && e.Gap >= lead + 0.02) CueBank.PlayRiser(_builtLead, 0.8f);
                     }
                     _ei++;
                 }
                 while (_ci < _events.Count && _events[_ci].Time <= now)
                 {
                     var e = _events[_ci];
-                    if (!e.Gliss && e.Time > now - 0.05 && (e.HasCall || (e.Gap < e.Lead + 0.02 && e.Gap >= MinClickGap)))
+                    if (!e.Gliss && e.Time > now - 0.05 && (e.HasCall || (e.Gap < lead + 0.02 && e.Gap >= MinClickGap)))
                         CueBank.Play("click", 0.7f);
                     _ci++;
                 }
@@ -352,8 +347,7 @@ namespace YargAccess
                 if (end - e.Time >= MinHold && stop > (e.HasCall ? e.Call : e.Time))
                 {
                     int hc = CueBank.StartKeyHold(MidiOf(key), PanOf(key));
-                    // Hold Releases Follow Look-ahead: see HighwaySound.PlayEvent.
-                    if (hc != 0) _holds.Add(new Hold { Channel = hc, StopAt = !e.HasCall && ModSettings.HoldReleasesFollowLookAhead ? stop - e.Lead : stop });
+                    if (hc != 0) _holds.Add(new Hold { Channel = hc, StopAt = stop });
                 }
             }
             _lastCueTime = e.Time;
@@ -377,7 +371,7 @@ namespace YargAccess
                   + ", typically " + Math.Round(_absOffsetSum / _hits * 1000) + " ms off"
                 : "";
             MelonLogger.Msg("ProKeysSound summary, " + _songName + ": " + _hits + " keys hit, " + _misses + " missed, " + _overhits + " overhits" + timing
-                + ", look-ahead " + CueLead.Describe(false) + ", repeats " + (ModSettings.CueRepeats.Value ? "cued" : "held")
+                + ", look-ahead " + Math.Round(ModSettings.LookAheadSeconds * 1000) + " ms, repeats " + (ModSettings.CueRepeats.Value ? "cued" : "held")
                 + ", " + _keyName);
         }
 

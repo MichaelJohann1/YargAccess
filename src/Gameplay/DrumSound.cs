@@ -23,7 +23,6 @@ namespace YargAccess
         {
             public double Time;
             public double Cue;
-            public double Lead;
             public double Gap;
             public List<int> Pads = new List<int>();
             public List<float> Volumes = new List<float>();
@@ -54,8 +53,7 @@ namespace YargAccess
         static readonly List<int> _order = new List<int>();
         static int _ei;
         static double _lastTime = double.NaN, _lastCueTime = -999, _lastSpark = -999;
-        static string _builtLook;
-        static double _builtSpeed = -1;
+        static double _builtLead = -1, _builtSpeed = -1;
         static float _levelAt = -1, _missAt = -1;
 
         static int _hits, _misses, _overhits;
@@ -75,8 +73,7 @@ namespace YargAccess
             _player = null;
             _lanePan = null;
             _events.Clear(); _order.Clear();
-            _builtLook = null;
-            _builtSpeed = -1;
+            _builtLead = _builtSpeed = -1;
             _ei = 0;
             _lastTime = double.NaN;
             _levelAt = -1;
@@ -333,21 +330,17 @@ namespace YargAccess
 
         static void Schedule()
         {
+            double lead = ModSettings.DrumLookAheadSeconds;
             double speed = SongSpeed();
-            var sync = _gm.Chart.SyncTrack;
-            foreach (var e in _events)
-            {
-                e.Lead = CueLead.Before(sync, true, e.Time, speed);
-                e.Cue = e.HasCall ? e.Call : e.Time - e.Lead;
-            }
+            foreach (var e in _events) e.Cue = e.HasCall ? e.Call : e.Time - lead * speed;
             _order.Clear();
             for (int i = 0; i < _events.Count; i++) _order.Add(i);
             _order.Sort((a, b) => { int c = _events[a].Cue.CompareTo(_events[b].Cue); return c != 0 ? c : a.CompareTo(b); });
-            foreach (var l in _lanes) l.Cue = l.Start - CueLead.Before(sync, true, l.Start, speed);
+            foreach (var l in _lanes) l.Cue = l.Start - lead * speed;
             foreach (var f in _fills)
             {
-                f.Cue = f.Start - CueLead.Before(sync, true, f.Start, speed);
-                f.EndCue = f.End - CueLead.Before(sync, true, f.End, speed);
+                f.Cue = f.Start - lead * speed;
+                f.EndCue = f.End - lead * speed;
                 foreach (var e in _events)
                 {
                     if (!e.Activator || Math.Abs(e.Time - f.End) > 0.01 || !e.HasCall) continue;
@@ -358,7 +351,7 @@ namespace YargAccess
                 }
             }
             _li = _fi = 0;
-            _builtLook = CueLead.Key(true);
+            _builtLead = lead;
             _builtSpeed = speed;
             _ei = 0;
             _lastTime = double.NaN;
@@ -377,7 +370,7 @@ namespace YargAccess
             try
             {
                 double now = GameplayContext.CueTime(_gm, _player);
-                if (CueLead.Key(true) != _builtLook || SongSpeed() != _builtSpeed) { Silence(); Schedule(); }
+                if (ModSettings.DrumLookAheadSeconds != _builtLead || SongSpeed() != _builtSpeed) { Silence(); Schedule(); }
                 if (double.IsNaN(_lastTime) || now < _lastTime - 0.05 || now > _lastTime + 0.5) Seek(now);
                 _lastTime = now;
 
@@ -391,10 +384,11 @@ namespace YargAccess
                 for (int h = _holds.Count - 1; h >= 0; h--)
                     if (_holds[h].StopAt <= now) { CuePlayer.FadeOut(_holds[h].Channel, 25); _holds.RemoveAt(h); }
 
+                double lead = _builtLead * _builtSpeed;
                 while (_ei < _order.Count && _events[_order[_ei]].Cue <= now)
                 {
                     var e = _events[_order[_ei]];
-                    if (e.Time > now) Fire(e, e.Lead);
+                    if (e.Time > now) Fire(e, lead);
                     _ei++;
                 }
                 while (_li < _lanes.Count && _lanes[_li].Cue <= now)
@@ -478,7 +472,7 @@ namespace YargAccess
             MelonLogger.Msg("DrumSound summary, " + _songName + ": " + _hits + " hit, " + _misses + " missed, " + _overhits + " overhits" + near
                 + (wrong.Count > 0 ? " (" + string.Join(", ", wrong.ToArray()) + ")" : "") + timing
                 + ", " + _lanes.Count + " rolls and swells, " + _fills.Count + " fills"
-                + ", look-ahead " + CueLead.Describe(true) + ", " + _keyName);
+                + ", look-ahead " + Math.Round(ModSettings.DrumLookAheadSeconds * 1000) + " ms, " + _keyName);
         }
 
         static void OnHit(int index, DrumNote note)
