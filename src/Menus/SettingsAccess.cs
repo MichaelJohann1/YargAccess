@@ -42,6 +42,8 @@ namespace YargAccess
         public static string GetName(BaseSettingVisual vis)
         {
             if (vis == null) return "";
+            string own;
+            if (ModSettings.TryDisplayName(vis.UnlocalizedName, out own)) return own;
             var tmp = FieldVal(vis, "_settingLabel") as TMP_Text;
             var name = tmp != null ? TextUtil.Clean(tmp.text) : "";
             if (string.IsNullOrEmpty(name) || name == ValueOnly(vis))
@@ -203,9 +205,36 @@ namespace YargAccess
             return c as TMP_InputField ?? c.GetComponent<TMP_InputField>();
         }
 
+        // A disabled YargAccess row can't be changed: says why and returns true.
+        public static bool Blocked(BaseSettingVisual vis)
+        {
+            var why = vis != null ? ModSettings.DisabledReason(vis.UnlocalizedName) : null;
+            if (why == null) return false;
+            MenuAnnouncer.SayShown(Loc.F("Disabled, {0}", why));
+            return true;
+        }
+
+        // Rewrites the label of every YargAccess row on screen, so "disabled" shows and goes as other
+        // settings change.
+        public static void RefreshModLabels()
+        {
+            try
+            {
+                foreach (var vis in UnityEngine.Object.FindObjectsByType<BaseSettingVisual>(FindObjectsSortMode.None))
+                {
+                    string name;
+                    if (!ModSettings.TryDisplayName(vis.UnlocalizedName, out name)) continue;
+                    var tmp = FieldVal(vis, "_settingLabel") as TMP_Text;
+                    if (tmp != null && tmp.text != name) tmp.text = name;
+                }
+            }
+            catch (Exception ex) { ModLog.Warn("SettingsAccess.RefreshModLabels", ex); }
+        }
+
         public static bool Activate(BaseSettingVisual vis)
         {
             if (vis == null) return false;
+            if (Blocked(vis)) return true;
             if (ModSettings.IsGlossaryDropdown(vis.UnlocalizedName)) { ModSettings.PlayGlossary(vis.UnlocalizedName); return true; }
             var page = ModSettings.PageForRow(vis.UnlocalizedName);
             if (page != null) { SoundGlossaryPage.Open(page); return true; }
@@ -291,6 +320,7 @@ namespace YargAccess
 
         public static bool ToggleValue(BaseSettingVisual vis)
         {
+            if (Blocked(vis)) return false;
             var t = FieldVal(vis, "_toggle") as Toggle;
             if (t == null) return false;
             t.isOn = !t.isOn;

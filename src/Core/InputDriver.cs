@@ -580,6 +580,7 @@ namespace YargAccess
             var vis = SettingsAccess.GetVisual(sel);
             if (vis != null)
             {
+                if (SettingsAccess.Blocked(vis)) return;
                 if (SettingsAccess.IsEditable(vis) && SettingsAccess.Activate(vis)) return;
                 if (SettingsAccess.IsToggle(vis))
                 {
@@ -831,6 +832,7 @@ namespace YargAccess
             if (g != null && g.SelectedBehaviour != null && SettingsAccess.IsButtonRow(g.SelectedBehaviour))
                 return SettingsAccess.AdjustButtonRow(g.SelectedBehaviour, dir);
             var vis = g != null ? SettingsAccess.GetVisual(g.SelectedBehaviour) : null;
+            if (vis != null && SettingsAccess.Blocked(vis)) return true;
             if (vis != null && SettingsAccess.Adjust(vis, dir))
             {
                 MenuAnnouncer.Say(SettingsAccess.ValueOnly(vis));

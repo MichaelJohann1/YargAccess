@@ -93,8 +93,15 @@ namespace YargAccess
                 _level = Level.List;
                 Clear(menu);
                 string hash = SongModifiers.CurrentHash;
+                // Call Length stays in the list with Play What You Hear, disabled, as on the YargAccess tab.
                 if (ModSettings.ListenAndRepeat)
                     Create(menu, Loc.T("Call Length"), CallText(SongModifiers.CallLength(hash)), _from == Level.Call, () => ShowChoices(menu, Level.Call));
+                else
+                {
+                    string why = Loc.T("only for Listen and Repeat");
+                    Create(menu, Loc.F("{0}, disabled, {1}", Loc.T("Call Length"), why), CallText(SongModifiers.CallLength(hash)), false,
+                        () => MenuAnnouncer.SayShown(Loc.F("Disabled, {0}", why)));
+                }
                 Create(menu, Loc.T("Tone Key"), KeyText(SongModifiers.Key(hash)), _from == Level.Key, () => ShowChoices(menu, Level.Key));
                 CreateDone(menu, () => ToMain(menu));
                 var group = Group(menu);

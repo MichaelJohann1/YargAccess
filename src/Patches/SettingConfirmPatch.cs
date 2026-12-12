@@ -16,6 +16,7 @@ namespace YargAccess.Patches
             {
                 var vis = __instance.BaseSettingVisual;
                 if (vis == null) return true;
+                if (SettingsAccess.Blocked(vis)) return false;
                 if (ModSettings.IsGlossaryDropdown(vis.UnlocalizedName))
                 {
                     ModSettings.PlayGlossary(vis.UnlocalizedName);

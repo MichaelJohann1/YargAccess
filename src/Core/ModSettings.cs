@@ -68,14 +68,10 @@ namespace YargAccess
 
         public static SliderSetting CueVolume { get; private set; }
 
-        public static double LookAheadSeconds => Seconds(LookAhead, 0.3);
-        public static double DrumLookAheadSeconds => Seconds(DrumLookAhead, 0.2);
+        // The look-ahead where there is no chart to follow (a note value at 120 beats per minute).
+        public static double LookAheadSeconds => CueLead.NominalSeconds(false);
+        public static double DrumLookAheadSeconds => CueLead.NominalSeconds(true);
 
-        static double Seconds(NamedDropdown d, double fallback)
-        {
-            int ms;
-            return d != null && int.TryParse(d.Value, out ms) && ms > 0 ? ms / 1000.0 : fallback;
-        }
 
         public static Page GlossaryPage => _glossaryPage;
         public static MelonPreferences_Entry<bool> TutorialsOffered { get; private set; }
@@ -156,20 +152,24 @@ namespace YargAccess
             Register("DuckAmount", Loc.T("Ducking Amount"),
                 Loc.T("How much quieter the song gets while a pattern plays, when Duck Music During Listen is on. 100% silences it."), DuckAmount);
 
-            var ahead = _category.CreateEntry("LookAheadMs", "300");
-            string[] times = { "150", "200", "250", "300", "350", "400", "500" };
-            if (Array.IndexOf(times, ahead.Value) < 0) ahead.Value = "300";
-            LookAhead = new NamedDropdown(ahead.Value, v => { ahead.Value = v; Save(); });
-            foreach (var t in times) LookAhead.Add(t, t == "300" ? Loc.F("{0} milliseconds, recommended", t) : Loc.F("{0} milliseconds", t));
+            // The Look-ahead is a note value at the song's tempo (user, 2026-12-12: no milliseconds).
+            LookAhead = NoteValue("LookAheadNote");
             Register("LookAhead", Loc.T("Look-ahead"),
-                Loc.T("How long before you must hit a note its sound plays, for guitar, bass and keys. Play what you hear as soon as you hear it. Raise it if you hit late, lower it if you hit early. 300 is recommended: time to hear the note, reach the fret and strum."), LookAhead);
+                Loc.T("How far ahead of a note its sound plays, for guitar, bass and keys, as a note value at the song's tempo. Play what you hear as soon as you hear it. Raise it if you hit late, lower it if you hit early. An eighth note is recommended."), LookAhead);
 
-            var drumAhead = _category.CreateEntry("DrumLookAheadMs", "200");
-            if (Array.IndexOf(times, drumAhead.Value) < 0) drumAhead.Value = "200";
-            DrumLookAhead = new NamedDropdown(drumAhead.Value, v => { drumAhead.Value = v; Save(); });
-            foreach (var t in times) DrumLookAhead.Add(t, t == "200" ? Loc.F("{0} milliseconds, recommended", t) : Loc.F("{0} milliseconds", t));
+            DrumLookAhead = NoteValue("DrumLookAheadNote");
             Register("DrumLookAhead", Loc.T("Drums Look-ahead"),
-                Loc.T("How long before you must hit a drum note its sound plays. Hit what you hear as soon as you hear it. 200 is recommended: drums have no fret to reach, so the sound can come closer to the hit than on guitar."), DrumLookAhead);
+                Loc.T("How far ahead of a drum note its sound plays, as a note value at the song's tempo. Hit what you hear as soon as you hear it. An eighth note is recommended."), DrumLookAhead);
+
+            // Rows that do nothing with the other settings as they are: they stay in the list, and their
+            // name says why they are disabled.
+            Func<string> lrOnly = () => ListenAndRepeat ? null : Loc.T("only for Listen and Repeat");
+            Func<string> hearOnly = () => ListenAndRepeat ? Loc.T("only for Play What You Hear") : null;
+            Disable("CallLength", lrOnly);
+            Disable("DuckMusic", lrOnly);
+            Disable("DuckAmount", () => lrOnly() ?? (DuckMusic.Value ? null : Loc.T("Duck Music During Listen is off")));
+            Disable("LookAhead", hearOnly);
+            Disable("DrumLookAhead", hearOnly);
 
             var guide = _category.CreateEntry("PitchGuide", true);
             PitchGuide = new ToggleSetting(guide.Value, v => { guide.Value = v; Save(); });
@@ -347,6 +347,39 @@ namespace YargAccess
             if (name != null && _glossary.TryGetValue(name, out d) && d.Value != "none") PlayPreview(d.Value);
         }
 
+        static NamedDropdown NoteValue(string id)
+        {
+            var pref = _category.CreateEntry(id, "eighth");
+            if (CueLead.Division(pref.Value) == 0) pref.Value = "eighth";
+            var d = new NamedDropdown(pref.Value, v => { pref.Value = v; Save(); });
+            d.Add("sixteenth", Loc.T("Sixteenth note"));
+            d.Add("eighth", Loc.T("Eighth note, recommended"));
+            d.Add("quarter", Loc.T("Quarter note"));
+            return d;
+        }
+
+        static readonly Dictionary<string, Func<string>> _disabled = new Dictionary<string, Func<string>>();
+        static void Disable(string id, Func<string> why) { _disabled[Prefix + id] = why; }
+
+        // Why a row is disabled, or null when it is not.
+        public static string DisabledReason(string key)
+        {
+            Func<string> f;
+            if (key == null || !_disabled.TryGetValue(key, out f)) return null;
+            try { return f(); } catch { return null; }
+        }
+
+        // A row's name as shown and spoken: "Call Length, disabled, only for Listen and Repeat".
+        public static bool TryDisplayName(string key, out string name)
+        {
+            name = null;
+            Option o;
+            if (key == null || !_options.TryGetValue(key, out o)) return false;
+            var why = DisabledReason(key);
+            name = why == null ? o.Name : Loc.F("{0}, disabled, {1}", o.Name, why);
+            return true;
+        }
+
         static float Clamp100(float v) { return v < 0f ? 0f : (v > 100f ? 100f : v); }
 
         static ToggleSetting Toggle(string id, bool defaultValue)
@@ -363,6 +396,7 @@ namespace YargAccess
         {
             try { _category.SaveToFile(false); }
             catch (Exception ex) { ModLog.Warn("ModSettings save", ex); }
+            SettingsAccess.RefreshModLabels();
         }
 
         static int _previewChannel;
@@ -434,7 +468,7 @@ namespace YargAccess
             Option o;
             if (!_options.TryGetValue(rest.Substring(0, dot), out o)) return false;
             var part = rest.Substring(dot + 1);
-            if (part == "Name") value = o.Name;
+            if (part == "Name") TryDisplayName(rest.Substring(0, dot), out value);
             else if (part == "Description") value = o.Description;
             return value != null;
         }
