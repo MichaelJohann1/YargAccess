@@ -230,7 +230,9 @@ namespace YargAccess
 
         static void SetKey() { _keyName = ApplyKey(_gm.Chart); }
 
-        internal static string ApplyKey(SongChart chart) => SongKey.Apply(chart);
+        // Every song plays its note sounds in the same key, A minor pentatonic (user, 2026-12-12: a neutral key
+        // that is easy to follow, instead of the song's own key).
+        internal static string ApplyKey(SongChart chart) { CueBank.EnsureLoaded(); return "A minor pentatonic, the same for every song"; }
 
         static void Build(List<GuitarNote> notes)
         {

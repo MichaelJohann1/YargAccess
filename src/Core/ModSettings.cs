@@ -50,7 +50,8 @@ namespace YargAccess
         public static NamedDropdown LookAhead { get; private set; }
         public static NamedDropdown DrumLookAhead { get; private set; }
 
-        public static bool ListenAndRepeat => PlayStyle == null || PlayStyle.Value != "hear";
+        public static bool ListenAndRepeat => PlayStyle != null && PlayStyle.Value == "repeat";
+        public static string PlayStyleName => PlayStyle != null ? PlayStyle.ValueToString(PlayStyle.Value) : "";
         public static int CallLength
         {
             get
@@ -62,13 +63,11 @@ namespace YargAccess
         public static ToggleSetting CueRepeats { get; private set; }
         public static ToggleSetting MonoCues { get; private set; }
         public static ToggleSetting TimeSignatureSpeech { get; private set; }
-        public static ToggleSetting BeatTicks { get; private set; }
         public static ToggleSetting PitchGuide { get; private set; }
         public static ToggleSetting PitchFeedback { get; private set; }
 
         public static SliderSetting CueVolume { get; private set; }
 
-        // The look-ahead where there is no chart to follow (a note value at 120 beats per minute).
         public static double LookAheadSeconds => CueLead.NominalSeconds(false);
         public static double DrumLookAheadSeconds => CueLead.NominalSeconds(true);
 
@@ -76,9 +75,20 @@ namespace YargAccess
         public static Page GlossaryPage => _glossaryPage;
         public static MelonPreferences_Entry<bool> TutorialsOffered { get; private set; }
         public static MelonPreferences_Entry<string> ListenRepeatBest { get; private set; }
-        public static MelonPreferences_Entry<string> SongModifiersPref { get; private set; }
 
         public static Page PageForRow(string row) => row == null ? null : _pages.Find(p => p.Row == row);
+        // The YargAccess tab's rows in order, as keys (SettingsPanel).
+        public static IReadOnlyList<string> MainKeys => _order;
+
+        // A row's description and setting, for SettingsPanel.
+        public static bool TryGetRow(string key, out string description, out ISettingType setting)
+        {
+            description = null; setting = null;
+            Option o;
+            if (key == null || !_options.TryGetValue(key, out o)) return false;
+            description = o.Description; setting = o.Setting;
+            return true;
+        }
         public static int RowIndex(string row) => _order.IndexOf(row);
         public static bool IsGlossaryDropdown(string name) => name != null && _glossary.ContainsKey(name);
 
@@ -105,7 +115,6 @@ namespace YargAccess
 
             TutorialsOffered = _category.CreateEntry("TutorialsOffered", false);
             ListenRepeatBest = _category.CreateEntry("ListenRepeatBest", "");
-            SongModifiersPref = _category.CreateEntry("SongModifiers", "");
             ReadDescriptions = new ToggleSetting(true, v => { });
             ReadPosition = Toggle("ReadPosition", true);
             ReadRoles = Toggle("ReadRoles", true);
@@ -118,8 +127,9 @@ namespace YargAccess
             notes.Value = true;
             NoteSounds = new ToggleSetting(true, v => { notes.Value = v; Save(); });
 
-            var playStyle = _category.CreateEntry("PlayMode", "repeat");
-            if (playStyle.Value != "repeat" && playStyle.Value != "hear") playStyle.Value = "repeat";
+            // Play What You Hear is the default (user, 2026-12-12). A saved choice is kept.
+            var playStyle = _category.CreateEntry("PlayMode", "hear");
+            if (playStyle.Value != "repeat" && playStyle.Value != "hear") playStyle.Value = "hear";
             PlayStyle = new NamedDropdown(playStyle.Value, v => { playStyle.Value = v; Save(); });
             PlayStyle.Add("repeat", Loc.T("Listen and Repeat"));
             PlayStyle.Add("hear", Loc.T("Play What You Hear"));
@@ -152,14 +162,14 @@ namespace YargAccess
             Register("DuckAmount", Loc.T("Ducking Amount"),
                 Loc.T("How much quieter the song gets while a pattern plays, when Duck Music During Listen is on. 100% silences it."), DuckAmount);
 
-            // The Look-ahead is a note value at the song's tempo (user, 2026-12-12: no milliseconds).
-            LookAhead = NoteValue("LookAheadNote");
+            // The Look-ahead is in milliseconds (user, 2026-12-12: milliseconds again, no note values).
+            LookAhead = Milliseconds("LookAheadMs", "300");
             Register("LookAhead", Loc.T("Look-ahead"),
-                Loc.T("How far ahead of a note its sound plays, for guitar, bass and keys, as a note value at the song's tempo. Play what you hear as soon as you hear it. Raise it if you hit late, lower it if you hit early. An eighth note is recommended."), LookAhead);
+                Loc.T("How long before you must hit a note its sound plays, for guitar, bass and keys. Play what you hear as soon as you hear it. Raise it if you hit late, lower it if you hit early. 300 is recommended: time to hear the note, reach the fret and strum."), LookAhead);
 
-            DrumLookAhead = NoteValue("DrumLookAheadNote");
+            DrumLookAhead = Milliseconds("DrumLookAheadMs", "200");
             Register("DrumLookAhead", Loc.T("Drums Look-ahead"),
-                Loc.T("How far ahead of a drum note its sound plays, as a note value at the song's tempo. Hit what you hear as soon as you hear it. An eighth note is recommended."), DrumLookAhead);
+                Loc.T("How long before you must hit a drum note its sound plays. Hit what you hear as soon as you hear it. 200 is recommended: drums have no fret to reach, so the sound can come closer to the hit than on guitar."), DrumLookAhead);
 
             // Rows that do nothing with the other settings as they are: they stay in the list, and their
             // name says why they are disabled.
@@ -181,11 +191,6 @@ namespace YargAccess
             Register("PitchFeedback", Loc.T("Pitch Feedback"),
                 Loc.T("Vocals: while you sing a note too far off to score, a rising sweep means sing higher and a falling sweep means sing lower. Silence means you are on pitch. Needs a microphone on your profile."), PitchFeedback);
 
-            var beats = _category.CreateEntry("BeatTicks", true);
-            BeatTicks = new ToggleSetting(beats.Value, v => { beats.Value = v; Save(); });
-            Register("BeatTicks", Loc.T("Beat Ticks"),
-                Loc.T("A woodblock on every beat of the song, higher and louder on the first beat of each bar, like the beat lines on the highway. Play in time with them."), BeatTicks);
-
             var tsig = _category.CreateEntry("TimeSignatureSpeech", true);
             TimeSignatureSpeech = new ToggleSetting(tsig.Value, v => { tsig.Value = v; Save(); });
             Register("TimeSignatureSpeech", Loc.T("Announce Time Signatures"),
@@ -194,15 +199,12 @@ namespace YargAccess
             var repeats = _category.CreateEntry("CueRepeats", false);
             CueRepeats = new ToggleSetting(repeats.Value, v => { repeats.Value = v; Save(); });
             Register("CueRepeats", Loc.T("Cue Repeated Notes"),
-                Loc.T("On: every note plays its sound ahead. Off: a run of the same fret or chord plays only the first one and holds its tone through the run, so busy passages stay readable: keep the fret down and strum on the hit bar sounds. Drums always play every note."), CueRepeats);
+                Loc.T("On: every note plays its sound ahead. Off: a run of the same fret or chord plays only the first one and holds its sound through the run, so busy passages stay readable: keep the fret down and strum on the hit bar sounds. Drums always play every note."), CueRepeats);
 
             var mono = _category.CreateEntry("MonoCues", false);
             MonoCues = new ToggleSetting(mono.Value, v => { mono.Value = v; Save(); });
             Register("MonoCues", Loc.T("Mono Sound"),
                 Loc.T("On: every accessibility cue plays in the centre, the same in both ears, for players who hear with one ear or play on one speaker. Lanes are still told apart by pitch, which rises from left to right. YARG's own sounds and the song are not changed."), MonoCues);
-
-            // Note sounds always match the song's key; A minor until a song sets one.
-            Audio.CueBank.SetKey(9, true);
 
             _glossaryPage = new Page { TabName = GlossaryTabName, Title = Loc.T("Sound Glossary") };
             _pages.Add(_glossaryPage);
@@ -210,8 +212,6 @@ namespace YargAccess
             SoundPreview = Glossary("FiveFret", Loc.T("Five-Fret"), Loc.T("Guitar, co-op guitar, rhythm, bass and keys."),
                 Items(Audio.CueBank.All.FindAll(c => !c.Yarg.HasValue && c.Group == "fivefret")));
             var drums = Items(Audio.CueBank.All.FindAll(c => c.Group == "drums"));
-            drums.Add(new KeyValuePair<string, string>("beat", Loc.T("Beat: a beat of the song, like a beat line crossing the highway")));
-            drums.Add(new KeyValuePair<string, string>("measure", Loc.T("Bar: the first beat of a bar")));
             drums.Add(new KeyValuePair<string, string>("spstart", Loc.T("Star power phrase start: the first note of the star power phrase that makes star power ready. Hit every note of it, then the next fill turns star power on")));
             drums.Add(new KeyValuePair<string, string>("spnote", Loc.T("Star power note: a note in a star power phrase")));
             drums.Add(new KeyValuePair<string, string>("spready", Loc.T("Star power ready: a bright sparkle over a shimmer: star power is ready and stays ready until you use it. Hit the last note of the next fill to turn it on")));
@@ -269,7 +269,7 @@ namespace YargAccess
             var fiveFret = AddPage("FiveFretVolumes", Prefix + "PageFiveFretVolumes", Loc.T("Five-Fret Volumes"), Loc.T("The volume of each guitar, bass, keys and pro keys sound."));
             var drumPage = AddPage("DrumVolumes", Prefix + "PageDrumVolumes", Loc.T("Drum Volumes"), Loc.T("The volume of each drum and cymbal sound."));
             var vocalPage = AddPage("VocalVolumes", Prefix + "PageVocalVolumes", Loc.T("Vocal Volumes"), Loc.T("The volume of the pitch guide, sing higher, sing lower, percussion and spoken words sounds."));
-            var shared = AddPage("SharedVolumes", Prefix + "PageSharedVolumes", Loc.T("Shared Volumes"), Loc.T("The volume of the sounds every mode uses: hit bar, beats, star power, hit, miss, overstrum, and Listen and Repeat's listen and your turn."));
+            var shared = AddPage("SharedVolumes", Prefix + "PageSharedVolumes", Loc.T("Shared Volumes"), Loc.T("The volume of the sounds every mode uses: hit bar, star power, hit, miss, overstrum, and Listen and Repeat's listen and your turn."));
             foreach (var c in Audio.CueBank.All)
             {
                 if (c.Yarg.HasValue) continue;
@@ -288,7 +288,7 @@ namespace YargAccess
             }
         }
 
-        static readonly HashSet<string> SharedCues = new HashSet<string> { "sweep", "click", "beat", "measure", "spstart", "spready", "spnote", "splevel", "splost", "hit", "miss", "overstrum", "listen", "yourturn" };
+        static readonly HashSet<string> SharedCues = new HashSet<string> { "sweep", "click", "spstart", "spready", "spnote", "splevel", "splost", "hit", "miss", "overstrum", "listen", "yourturn" };
 
         // The Listen and Repeat start and stop sounds, in every mode's glossary.
         static void AddListenRepeat(List<KeyValuePair<string, string>> items, string listenLine)
@@ -347,14 +347,17 @@ namespace YargAccess
             if (name != null && _glossary.TryGetValue(name, out d) && d.Value != "none") PlayPreview(d.Value);
         }
 
-        static NamedDropdown NoteValue(string id)
+        static NamedDropdown Milliseconds(string id, string recommended)
         {
-            var pref = _category.CreateEntry(id, "eighth");
-            if (CueLead.Division(pref.Value) == 0) pref.Value = "eighth";
+            // Up to 300 ms, so a note's sound never runs into the next one (user, 2026-12-12). A longer
+            // saved value becomes 300.
+            string[] times = { "150", "200", "250", "300" };
+            var pref = _category.CreateEntry(id, recommended);
+            int saved;
+            if (int.TryParse(pref.Value, out saved) && saved > 300) pref.Value = "300";
+            if (Array.IndexOf(times, pref.Value) < 0) pref.Value = recommended;
             var d = new NamedDropdown(pref.Value, v => { pref.Value = v; Save(); });
-            d.Add("sixteenth", Loc.T("Sixteenth note"));
-            d.Add("eighth", Loc.T("Eighth note, recommended"));
-            d.Add("quarter", Loc.T("Quarter note"));
+            foreach (var t in times) d.Add(t, t == recommended ? Loc.F("{0} milliseconds, recommended", t) : Loc.F("{0} milliseconds", t));
             return d;
         }
 

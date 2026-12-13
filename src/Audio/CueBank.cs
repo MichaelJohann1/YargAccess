@@ -44,10 +44,6 @@ namespace YargAccess.Audio
                       Meaning = Loc.T("runs from a note's sound to the moment the note reaches the hit bar: hit it as this ends") },
             new Cue { Id = "click", Name = Loc.T("Hit bar, fast passages"), Pan = 0f,
                       Meaning = Loc.T("marks each moment a note reaches the hit bar when notes are too close for the full hit bar sound: strum on each one") },
-            new Cue { Id = "beat", Name = Loc.T("Beat"), Pan = 0f,
-                      Meaning = Loc.T("a beat of the song, like a beat line crossing the highway: keep time with it") },
-            new Cue { Id = "measure", Name = Loc.T("Bar"), Pan = 0f,
-                      Meaning = Loc.T("the first beat of a bar") },
             new Cue { Id = "release", Name = Loc.T("Let go"), Pan = 0f,
                       Meaning = Loc.T("the end of a held note: the hold is complete, let go now or any time after") },
             new Cue { Id = "spstart", Name = Loc.T("Star power phrase start"), Pan = 0f,
@@ -129,8 +125,8 @@ namespace YargAccess.Audio
         public enum Kind { Strum, HammerOn, PullOff, Tap }
 
         static readonly string[] FretIds = { "open", "green", "red", "yellow", "blue", "orange" };
-        // Every sound made for one key. A song with a key change has one bank per key, all made when the
-        // song starts, so changing key mid-song only swaps which bank the fields below point at.
+        // Every note sound. All songs use one key, A minor pentatonic (user, 2026-12-12: a neutral key
+        // that is easy to follow), so there is one bank.
         class Bank
         {
             public int Id;
@@ -162,15 +158,6 @@ namespace YargAccess.Audio
             return b;
         }
 
-        // Keeps the cue list's samples with the bank they were made for.
-        static void Stash()
-        {
-            if (_bank == null) return;
-            _bank.Loaded = _loaded;
-            if (_bank.CueSamples == null) _bank.CueSamples = new int[All.Count];
-            for (int i = 0; i < All.Count; i++) _bank.CueSamples[i] = All[i].Sample;
-        }
-
         static void Use(Bank b)
         {
             _bank = b;
@@ -196,38 +183,6 @@ namespace YargAccess.Audio
             return null;
         }
 
-        // Note and pad sounds are always in the song key's pentatonic scale; with no key, A minor.
-        // A key whose sounds are already made is switched to at once; a new one is made at the next EnsureLoaded.
-        public static void SetKey(int tonic, bool minor)
-        {
-            int id = KeyId(tonic, minor);
-            if (_bank.Id == id) return;
-            Stash();
-            Use(BankFor(id));
-        }
-
-        // A song's keys: makes the sounds of each one now (so a key change mid-song costs nothing) and
-        // frees the banks of other keys. The current key is left as it was.
-        public static void Prepare(IEnumerable<int> keyIds)
-        {
-            var keep = new HashSet<int>(keyIds) { _bank.Id };
-            Stash();
-            var stale = new List<int>();
-            foreach (var kv in _banks) if (!keep.Contains(kv.Key)) stale.Add(kv.Key);
-            foreach (int id in stale) { Free(_banks[id]); _banks.Remove(id); }
-            if (!CuePlayer.Ready) return;
-            var back = _bank;
-            foreach (int id in keep)
-            {
-                var b = BankFor(id);
-                if (b.Loaded) continue;
-                Use(b);
-                EnsureLoaded();
-                Stash();
-            }
-            Use(back);
-        }
-
         public static bool EnsureLoaded()
         {
             if (_loaded) return true;
@@ -246,7 +201,9 @@ namespace YargAccess.Audio
                     hammer = Synth.Slur(hz / 2, hz, 0.32, 0.10, 0.004, 0.10, 0.3, 0.5);
                     pull = Synth.Slur(hz * 2, hz, 0.32, 0.10, 0.004, 0.10, 0.3, 0.5);
                     tap = Synth.Overlay(TapKnock(f), Synth.Tone(hz, 0.28, 0.004, 0.10, 0.5, 0.42), 0.05);
-                    hold = Synth.Loop(hz, 0.5, 0.2);
+                    // Held notes hiss instead of holding a pitch, so they never clash with the song
+                    // (user, 2026-12-12). Each fret's hiss is a little brighter than the one to its left.
+                    hold = HoldHiss(f);
                     var hit = Synth.Overlay(Synth.Tone(hz * 2, 0.22, 0.001, 0.07, 0.7, 0.62),
                                             Synth.Noise(5000, 0.02, 0.0003, 0.004, 0.3, 45 + f), 0);
                     _strike[f] = CuePlayer.Load(strike);
@@ -263,13 +220,6 @@ namespace YargAccess.Audio
                     chord = Synth.Overlay(chord, Synth.Noise(rake[k], 0.04, 0.0005, 0.01, 1.0, 51 + k), 0.012 * k);
                 Get("chord").Sample = CuePlayer.Load(Synth.Level(chord, 0.55));
                 Get("click").Sample = CuePlayer.Load(Synth.Noise(1200, 0.04, 0.0005, 0.008, 0.5, 52));
-                // A metronome like a DAW's (user, 2026-11-29: like Ableton's), as a woodblock (user:
-                // pitched clicks were in the hit bells' range, then shrill): one
-                // dry knock, two inharmonic partials and a noise burst, gone in about 20 ms; the first beat
-                // of a bar is the higher, louder block. One knock with no glide, unlike the tap and vocal
-                // percussion double knocks.
-                Get("beat").Sample = CuePlayer.Load(Woodblock(700, 0.55, 63));
-                Get("measure").Sample = CuePlayer.Load(Woodblock(1050, 0.8, 64));
                 Get("miss").Sample = CuePlayer.Load(Synth.Overlay(Synth.Glide(240, 70, 0.32, "thud", 0.85),
                                                                   Synth.Noise(400, 0.12, 0.001, 0.04, 0.35, 59), 0));
                 Get("overstrum").Sample = CuePlayer.Load(Synth.Glide(260, 200, 0.07, "thud", 0.45));
@@ -316,7 +266,7 @@ namespace YargAccess.Audio
                 _loaded = true;
                 _bank.Loaded = true;
                 EnsureRiser(0.3);
-                MelonLogger.Msg("CueBank: made the cue sounds, " + KeyDetect.Names[_tonic] + (_minor ? " minor" : " major") + " pentatonic");
+                MelonLogger.Msg("CueBank: made the cue sounds, A minor pentatonic");
             }
             catch (Exception ex) { ModLog.Warn("CueBank.EnsureLoaded", ex); _loaded = true; }
             return true;
@@ -351,14 +301,9 @@ namespace YargAccess.Audio
                                                                      Synth.Glide(top, top * 4, 0.18, "rise", 0.25), 0.1));
         }
 
-        // A woodblock knock: the block's main mode, a weaker inharmonic one (2.7 times up, as on a real
-        // block), both dying in under 25 ms, and a burst of noise for the strike.
-        static float[] Woodblock(double f, double peak, int seed)
-        {
-            var body = Synth.Overlay(Synth.Tone(f, 0.08, 0.0002, 0.018, 0, 0.8),
-                                     Synth.Tone(f * 2.7, 0.05, 0.0002, 0.008, 0, 0.35), 0);
-            return Synth.Level(Synth.Overlay(body, Synth.Noise(f * 2.2, 0.012, 0.0001, 0.003, 0.5, seed), 0), peak);
-        }
+        // The sound of a held note: band-passed noise, no pitch, looped.
+        static readonly double[] HissCentres = { 700, 1000, 1400, 1950, 2700, 3700 };
+        static float[] HoldHiss(int fret) => Synth.NoiseLoop(HissCentres[fret], 0.14, 181 + fret);
 
         static float[] TapKnock(int f)
         {
@@ -402,7 +347,8 @@ namespace YargAccess.Audio
         }
 
         static float[] KeyStrike(int midi) => Synth.Tone(Synth.MidiToHz(midi), 0.32, 0.002, 0.11, 0.7, 0.5);
-        static float[] KeyHold(int midi) => Synth.Loop(Synth.MidiToHz(midi), 0.5, 0.18);
+        // A held key hisses too, brighter for higher keys, so it doesn't clash with the song.
+        static float[] KeyHold(int midi) => Synth.NoiseLoop(800 * Math.Pow(2, (midi - 60) / 16.0), 0.13, 200 + midi % 40);
 
         public static float[] Gliss(int fromMidi, int toMidi, double seconds)
         {
@@ -573,22 +519,6 @@ namespace YargAccess.Audio
             int sample;
             if (!_risers.TryGetValue((int) Math.Round(seconds * 1000), out sample)) return 0;
             return CuePlayer.Play(sample, 0f, volume * Get("sweep").Volume * MasterVolume);
-        }
-
-        static readonly HashSet<string> Shared = new HashSet<string> { "hit", "sweep", "hammeron", "pulloff", "tap", "splevel" };
-
-        // Frees a bank that is not the current one. Pro keys, glissando and pitch guide sounds do not
-        // depend on the key and are kept.
-        static void Free(Bank b)
-        {
-            foreach (var arr in new[] { b.Strike, b.Hammer, b.Pull, b.Tap, b.Hold, b.Hit, b.Level })
-                for (int i = 0; i < arr.Length; i++) { CuePlayer.Free(arr[i]); arr[i] = 0; }
-            if (b.CueSamples != null)
-                for (int i = 0; i < All.Count; i++) { if (!Shared.Contains(All[i].Id)) CuePlayer.Free(b.CueSamples[i]); b.CueSamples[i] = 0; }
-            foreach (var d in new[] { b.Risers, b.FillRises }) { foreach (var h in d.Values) CuePlayer.Free(h); d.Clear(); }
-            foreach (var d in new[] { b.DrumHits, b.Rolls }) { foreach (var h in d.Values) CuePlayer.Free(h); d.Clear(); }
-            b.PadHz.Clear();
-            b.Loaded = false;
         }
 
         public static int Play(string id, float volume = 1f)
