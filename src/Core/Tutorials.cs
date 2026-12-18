@@ -748,6 +748,12 @@ namespace YargAccess
                     Loc.T("Settings on the main menu has YARG's tabs, General, Songs, Sound, Graphics and Presets, then YargAccess and All Settings. {tabs} switch tabs. "
                     + "The YargAccess tab holds the mod's own settings. Each one reads its description when you reach it. "
                     + "{adjust} change a value, {ok} turns a checkbox on or off, and every change is saved at once."))
+                .Page(Loc.T("Accessibility Preset"),
+                    Loc.T("The first setting, Accessibility Preset, sets all the sound volumes in one step. Default puts every sound at full volume. "
+                    + "Follow the Music silences the Hit sound, so nothing plays for each note you hit and you follow the song. "
+                    + "One Ear is Default with Mono Sound on. Karaoke turns the vocal sounds down to half and YARG's own vocals to 0, so you sing without the singer; any other preset brings the singer back. "
+                    + "Every preset except Custom also turns Cue Repeated Notes on. "
+                    + "Custom is your own volumes: changing any volume switches to it, and choosing it again brings your volumes back."))
                 .Page(Loc.T("Play Style and Call Length"),
                     J(Loc.T("Play Style picks Listen and Repeat or Play What You Hear; the change starts with the next song. You have {style} on. The Getting Started tutorial explains both. "
                     + "Call Length sets how many bars each Listen and Repeat pattern lasts: 1, 2 or 4, and 2 is recommended. Your turn is the same number of bars right after it. "
@@ -763,8 +769,12 @@ namespace YargAccess
                     + "Both are on until you turn them off, and Pitch Feedback needs a microphone on your profile."))
                 .Page(Loc.T("Time signatures and repeated notes"),
                     Loc.T("Announce Time Signatures says when the song is about to change time signature, for example 7 4 time next bar, or in 2 bars when the bars are short. It is quiet when Speech During Songs is Off. "
-                    + "Cue Repeated Notes is off at first: a run of the same fret or chord plays only its first note and holds its sound through the run. "
-                    + "Turn it on to hear every note. Drums always play every note."))
+                    + "Cue Repeated Notes is on at first: every note plays its sound. "
+                    + "Turn it off and a run of the same fret or chord plays only its first note and holds its sound through the run. Drums always play every note."))
+                .Page(Loc.T("Stage events"),
+                    Loc.T("Some charts say what happens on stage: lighting changes, camera shots, effects such as fog, and what each band member is doing. "
+                    + "Speak Stage Events reads these out as they happen, for example Lighting: chorus, or Guitarist: solo. "
+                    + "It is off at first, because it talks over the note sounds, and it is quiet when Speech During Songs is Off. Charts without stage events say nothing."))
                 .Page(Loc.T("Mono Sound"),
                     Loc.T("Each lane's sound plays in its own place, from far left for the leftmost lane to far right for the rightmost. "
                     + "If you hear with one ear or play on one speaker, turn on Mono Sound: every cue then plays in the centre, the same in both ears. "

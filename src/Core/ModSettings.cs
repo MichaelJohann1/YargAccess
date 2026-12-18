@@ -63,6 +63,7 @@ namespace YargAccess
         public static ToggleSetting CueRepeats { get; private set; }
         public static ToggleSetting MonoCues { get; private set; }
         public static ToggleSetting TimeSignatureSpeech { get; private set; }
+        public static ToggleSetting StageEventSpeech { get; private set; }
         public static ToggleSetting PitchGuide { get; private set; }
         public static ToggleSetting PitchFeedback { get; private set; }
 
@@ -121,6 +122,20 @@ namespace YargAccess
             AnnounceMusic = Toggle("AnnounceMusic", true);
             AnnounceSections = Toggle("AnnounceSections", true);
             BumpersSwitchTabs = Toggle("BumpersSwitchTabs", true);
+
+            // Accessibility Preset, the first row (user, 2026-12-14). It is worked out from the volumes, not
+            // saved: any volume change shows Custom, and the last own volumes are kept to bring back.
+            _customVolumes = _category.CreateEntry("CustomVolumes", "");
+            Preset = new NamedDropdown("default", ApplyPreset);
+            Preset.Add("default", Loc.T("Default"));
+            Preset.Add("music", Loc.T("Follow the Music"));
+            Preset.Add("oneear", Loc.T("One Ear"));
+            Preset.Add("karaoke", Loc.T("Karaoke"));
+            Preset.Add("custom", Loc.T("Custom"));
+            _stemBeforeKaraoke = _category.CreateEntry("VocalsVolumeBeforeKaraoke", -1f);
+            Register("Preset", Loc.T("Accessibility Preset"),
+                Loc.T("Sets every cue volume in one step. Default: every cue at full volume. Follow the Music: the same, but the Hit sound is silent, so you follow the song without a sound for each note you hit. Custom: your own volumes. Changing any volume switches to Custom, and choosing Custom again brings your own volumes back.")
+                + " " + Loc.T("One Ear: every cue at full volume with Mono Sound on, so every cue plays the same in both ears. Karaoke: the vocal cues at half volume and YARG's vocals volume at 0, so you sing without the singer; choosing another preset brings the singer back.") + " " + Loc.T("Every preset except Custom turns Cue Repeated Notes on."), Preset);
 
             var notes = _category.CreateEntry("NoteSounds", true, "Note Sounds",
                 "Play the highway as sound during a song.");
@@ -196,13 +211,19 @@ namespace YargAccess
             Register("TimeSignatureSpeech", Loc.T("Announce Time Signatures"),
                 Loc.T("A bar before the song changes time signature, says the new one, for example \"7 4 time next bar\". Not said when Speech During Songs is Off."), TimeSignatureSpeech);
 
-            var repeats = _category.CreateEntry("CueRepeats", false);
-            CueRepeats = new ToggleSetting(repeats.Value, v => { repeats.Value = v; Save(); });
+            // Speak Stage Events (user, 2026-12-15): off by default, it talks over the note sounds.
+            var stage = _category.CreateEntry("StageEventSpeech", false);
+            StageEventSpeech = new ToggleSetting(stage.Value, v => { stage.Value = v; Save(); });
+            Register("StageEventSpeech", Loc.T("Speak Stage Events"),
+                Loc.T("During a song, says the stage show when the chart has one: lighting changes, camera shots, screen effects, fog, spotlights, and when each band member rests, plays or takes a solo. Charts without venue data say nothing. Not said when Speech During Songs is Off."), StageEventSpeech);
+
+            var repeats = _category.CreateEntry("CueRepeats", true);
+            CueRepeats = new ToggleSetting(repeats.Value, v => { repeats.Value = v; if (_applying) return; Save(); ShowPreset(); });
             Register("CueRepeats", Loc.T("Cue Repeated Notes"),
                 Loc.T("On: every note plays its sound ahead. Off: a run of the same fret or chord plays only the first one and holds its sound through the run, so busy passages stay readable: keep the fret down and strum on the hit bar sounds. Drums always play every note."), CueRepeats);
 
             var mono = _category.CreateEntry("MonoCues", false);
-            MonoCues = new ToggleSetting(mono.Value, v => { mono.Value = v; Save(); });
+            MonoCues = new ToggleSetting(mono.Value, v => { mono.Value = v; if (_applying) return; Save(); ShowPreset(); });
             Register("MonoCues", Loc.T("Mono Sound"),
                 Loc.T("On: every accessibility cue plays in the centre, the same in both ears, for players who hear with one ear or play on one speaker. Lanes are still told apart by pitch, which rises from left to right. YARG's own sounds and the song are not changed."), MonoCues);
 
@@ -260,8 +281,10 @@ namespace YargAccess
             {
                 all.Value = v;
                 Audio.CueBank.MasterVolume = v / 100f;
+                if (_applying) return;
                 Save();
                 PlayPreview(SoundPreview.Value);
+                ShowPreset();
             });
             Audio.CueBank.MasterVolume = CueVolume.Value / 100f;
             Register("CueVolume", Loc.T("Accessibility Cues Master Volume"), Loc.T("Adjusts the volume of all accessibility cues together."), CueVolume);
@@ -279,12 +302,142 @@ namespace YargAccess
                 {
                     pref.Value = v;
                     cue.Volume = v / 100f;
+                    if (_applying) return;
                     Save();
                     PlayPreview(cue.Id);
+                    ShowPreset();
                 });
                 cue.Volume = slider.Value / 100f;
+                _volumes[cue.Id] = slider;
                 var page = cue.Group == "vocals" ? vocalPage : cue.Group == "prokeys" ? fiveFret : cue.Group != "fivefret" ? drumPage : (SharedCues.Contains(cue.Id) ? shared : fiveFret);
                 RegisterIn(page, "Volume_" + cue.Id, Loc.F("{0} Volume", cue.Name), "", slider);
+            }
+            ShowPreset();
+        }
+
+        public static NamedDropdown Preset { get; private set; }
+        static MelonPreferences_Entry<string> _customVolumes;
+        static readonly Dictionary<string, SliderSetting> _volumes = new Dictionary<string, SliderSetting>();
+        static bool _applying;
+
+        // The preset the volumes match: every one at 100 is Default; the same with Hit at 0 is Follow the
+        // Music; anything else is Custom.
+        static string CurrentPreset()
+        {
+            if (CueVolume == null || CueVolume.Value != 100f) return "custom";
+            // Every preset plays repeated notes (user, 2026-12-15).
+            if (CueRepeats != null && !CueRepeats.Value) return "custom";
+            bool hitOff = false, vocalsHalf = false, other = false;
+            foreach (var kv in _volumes)
+            {
+                float v = kv.Value.Value;
+                if (v == 100f) continue;
+                if (kv.Key == "hit" && v == 0f) hitOff = true;
+                else if (VocalCue(kv.Key) && v == KaraokeCueVolume) vocalsHalf = true;
+                else other = true;
+            }
+            bool mono = MonoCues != null && MonoCues.Value;
+            if (other || (hitOff && vocalsHalf)) return "custom";
+            if (vocalsHalf) return !mono && AllVocals(KaraokeCueVolume) && VocalsStem() == 0f ? "karaoke" : "custom";
+            if (hitOff) return mono ? "custom" : "music";
+            return mono ? "oneear" : "default";
+        }
+
+        const float KaraokeCueVolume = 50f;
+        static MelonPreferences_Entry<float> _stemBeforeKaraoke;
+
+        static bool VocalCue(string id)
+        {
+            var c = Audio.CueBank.All.Find(x => x.Id == id);
+            return c != null && c.Group == "vocals";
+        }
+
+        static bool AllVocals(float v)
+        {
+            foreach (var kv in _volumes) if (VocalCue(kv.Key) && kv.Value.Value != v) return false;
+            return true;
+        }
+
+        // YARG's own vocals stem volume, 0 to 1; -1 when it can't be read.
+        static float VocalsStem()
+        {
+            try { return SettingsManager.Settings.VocalsVolume.Value; }
+            catch { return -1f; }
+        }
+
+        static void SetVocalsStem(float v)
+        {
+            try { SettingsManager.Settings.VocalsVolume.Value = v; SettingsManager.SaveSettings(); }
+            catch (Exception ex) { ModLog.Warn("ModSettings.SetVocalsStem", ex); }
+        }
+
+        static void ShowPreset()
+        {
+            if (Preset == null) return;
+            var now = CurrentPreset();
+            if (Preset.Value != now) Preset.SetValueWithoutNotify(now);
+        }
+
+        static void ApplyPreset(string preset)
+        {
+            if (_applying || _volumes.Count == 0) return;
+            _applying = true;
+            try
+            {
+                var before = CurrentPreset();
+                if (before == "custom" && preset != "custom") _customVolumes.Value = SnapshotVolumes();
+                if (preset == "custom") RestoreVolumes(_customVolumes.Value);
+                else
+                {
+                    CueVolume.Value = 100f;
+                    foreach (var kv in _volumes)
+                        kv.Value.Value = preset == "music" && kv.Key == "hit" ? 0f
+                            : preset == "karaoke" && VocalCue(kv.Key) ? KaraokeCueVolume : 100f;
+                    MonoCues.Value = preset == "oneear";
+                    CueRepeats.Value = true;
+                }
+                // Karaoke mutes YARG's vocals and keeps the old level; any other choice brings it back.
+                float stem = VocalsStem();
+                if (preset == "karaoke")
+                {
+                    if (stem > 0f) _stemBeforeKaraoke.Value = stem;
+                    SetVocalsStem(0f);
+                }
+                else if (stem == 0f && _stemBeforeKaraoke.Value > 0f)
+                {
+                    SetVocalsStem(_stemBeforeKaraoke.Value);
+                    _stemBeforeKaraoke.Value = -1f;
+                }
+            }
+            catch (Exception ex) { ModLog.Warn("ModSettings.ApplyPreset", ex); }
+            finally { _applying = false; }
+            Save();
+        }
+
+        // The volumes as "CueVolume=80;hit=0;...", for Custom.
+        static string SnapshotVolumes()
+        {
+            var parts = new List<string> { "CueVolume=" + CueVolume.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+            foreach (var kv in _volumes) parts.Add(kv.Key + "=" + kv.Value.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            parts.Add("Mono=" + (MonoCues.Value ? "1" : "0"));
+            parts.Add("Repeats=" + (CueRepeats.Value ? "1" : "0"));
+            return string.Join(";", parts.ToArray());
+        }
+
+        static void RestoreVolumes(string saved)
+        {
+            if (string.IsNullOrEmpty(saved)) return;
+            foreach (var part in saved.Split(';'))
+            {
+                int eq = part.IndexOf('=');
+                float v;
+                if (eq <= 0 || !float.TryParse(part.Substring(eq + 1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v)) continue;
+                var id = part.Substring(0, eq);
+                SliderSetting s;
+                if (id == "CueVolume") CueVolume.Value = Clamp100(v);
+                else if (id == "Mono") MonoCues.Value = v != 0f;
+                else if (id == "Repeats") CueRepeats.Value = v != 0f;
+                else if (_volumes.TryGetValue(id, out s)) s.Value = Clamp100(v);
             }
         }
 

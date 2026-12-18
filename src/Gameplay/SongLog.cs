@@ -45,6 +45,7 @@ namespace YargAccess
                 + ", Cue Repeated Notes " + OnOff(ModSettings.CueRepeats.Value)
                 + ", Mono Sound " + OnOff(ModSettings.MonoCues.Value)
                 + ", Announce Time Signatures " + OnOff(ModSettings.TimeSignatureSpeech.Value)
+                + ", Speak Stage Events " + OnOff(ModSettings.StageEventSpeech.Value)
                 + ", Pitch Guide " + OnOff(ModSettings.PitchGuide.Value)
                 + ", Pitch Feedback " + OnOff(ModSettings.PitchFeedback.Value)
                 + ", Speech During Songs " + ModSettings.InSongSpeech.Value

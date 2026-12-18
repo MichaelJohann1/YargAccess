@@ -52,7 +52,7 @@ namespace YargAccess
             bool paused = inGameplay && GameplayContext.Paused;
 
             if (inGameplay) UnboundStartPause();
-            if (inGameplay && !paused) { HelpList.Reset(); SettingsPanel.Reset(); HighwaySound.Tick(); DrumSound.Tick(); ProKeysSound.Tick(); VocalSound.Tick(); TimeSignatureSpeech.Tick(); ListenRepeat.Tick(); PracticeAssist.TickInSong(); GameplayContext.WatchReplayEnd(); ReplayControls.Tick(); return; }
+            if (inGameplay && !paused) { HelpList.Reset(); SettingsPanel.Reset(); HighwaySound.Tick(); DrumSound.Tick(); ProKeysSound.Tick(); VocalSound.Tick(); TimeSignatureSpeech.Tick(); StageEventSpeech.Tick(); ListenRepeat.Tick(); PracticeAssist.TickInSong(); GameplayContext.WatchReplayEnd(); ReplayControls.Tick(); return; }
             HighwaySound.Silence();
             DrumSound.Silence();
             ProKeysSound.Silence();

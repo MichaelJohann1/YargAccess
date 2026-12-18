@@ -10,7 +10,7 @@ namespace YargAccess
 {
     public class Mod : MelonMod
     {
-        public const string Version = "0.1.10";
+        public const string Version = "0.1.11";
 
         public override void OnInitializeMelon()
         {
@@ -35,6 +35,7 @@ namespace YargAccess
             ProKeysSound.Reset();
             VocalSound.Reset();
             TimeSignatureSpeech.Reset();
+            StageEventSpeech.Reset();
             PracticeSectionNavigator.Reset();
             ScoreScreenNavigator.Reset();
             SongLog.Reset();
